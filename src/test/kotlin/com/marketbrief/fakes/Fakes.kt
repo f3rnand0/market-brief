@@ -40,6 +40,8 @@ class InMemoryReportStore : ReportStore {
     }
 
     override fun load(date: LocalDate): Report? = reports[date]
+
+    override fun loadLatest(): Report? = reports.values.maxByOrNull(Report::date)
 }
 
 class InMemoryEvalStore : EvalStore {

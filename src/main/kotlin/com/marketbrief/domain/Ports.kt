@@ -36,6 +36,7 @@ interface ClaimSupportJudge {
 interface ReportStore {
     fun save(report: Report)
     fun load(date: LocalDate): Report?
+    fun loadLatest(): Report?
 }
 
 interface EvalStore {
