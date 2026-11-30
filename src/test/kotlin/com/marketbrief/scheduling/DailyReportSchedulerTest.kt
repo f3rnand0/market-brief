@@ -18,45 +18,45 @@ import kotlin.time.Duration.Companion.hours
 class DailyReportSchedulerTest {
 
     @Test
-    fun `fires at 09 00 Berlin across the spring DST boundary`() = runTest {
+    fun `fires on weekdays at 09 00 Berlin across the spring DST boundary`() = runTest {
         val fired = mutableListOf<Instant>()
-        val clock = virtualClock(Instant.parse("2026-03-27T12:00:00Z"), testScheduler)
+        val clock = virtualClock(Instant.parse("2026-03-26T12:00:00Z"), testScheduler)
         val scheduler = scheduler(clock) { fired += clock.instant() }
 
         val job = launch { scheduler.run() }
-        advanceTimeBy(45.hours)
+        advanceTimeBy(100.hours)
         job.cancelAndJoin()
 
         assertEquals(
             listOf(
-                Instant.parse("2026-03-28T08:00:00Z"),
-                Instant.parse("2026-03-29T07:00:00Z"),
+                Instant.parse("2026-03-27T08:00:00Z"),
+                Instant.parse("2026-03-30T07:00:00Z"),
             ),
             fired,
         )
     }
 
     @Test
-    fun `fires at 09 00 Berlin across the autumn DST boundary`() = runTest {
+    fun `fires on weekdays at 09 00 Berlin across the autumn DST boundary`() = runTest {
         val fired = mutableListOf<Instant>()
-        val clock = virtualClock(Instant.parse("2026-10-23T12:00:00Z"), testScheduler)
+        val clock = virtualClock(Instant.parse("2026-10-22T12:00:00Z"), testScheduler)
         val scheduler = scheduler(clock) { fired += clock.instant() }
 
         val job = launch { scheduler.run() }
-        advanceTimeBy(45.hours)
+        advanceTimeBy(100.hours)
         job.cancelAndJoin()
 
         assertEquals(
             listOf(
-                Instant.parse("2026-10-24T07:00:00Z"),
-                Instant.parse("2026-10-25T08:00:00Z"),
+                Instant.parse("2026-10-23T07:00:00Z"),
+                Instant.parse("2026-10-26T08:00:00Z"),
             ),
             fired,
         )
     }
 
     @Test
-    fun `an exact trigger time schedules the next day`() {
+    fun `a weekend trigger time schedules the next weekday`() {
         val scheduler = scheduler(Clock.systemUTC()) {}
 
         assertEquals(
@@ -67,7 +67,7 @@ class DailyReportSchedulerTest {
 
     @Test
     fun `a failed run keeps the schedule alive`() = runTest {
-        val clock = virtualClock(Instant.parse("2026-03-27T12:00:00Z"), testScheduler)
+        val clock = virtualClock(Instant.parse("2026-03-26T12:00:00Z"), testScheduler)
         var attempts = 0
         val scheduler = scheduler(clock) {
             attempts++
@@ -75,7 +75,7 @@ class DailyReportSchedulerTest {
         }
 
         val job = launch { scheduler.run() }
-        advanceTimeBy(45.hours)
+        advanceTimeBy(100.hours)
         job.cancelAndJoin()
 
         assertEquals(2, attempts)
