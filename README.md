@@ -52,6 +52,14 @@ curl http://localhost:8080/report/2026-10-28.html \
   --output 2026-10-28.html
 ```
 
+Run the one-shot generator locally with `./gradlew run --args=generate-report`.
+It uses the Europe/Berlin date, covers only the previous calendar day, skips
+weekends and German nationwide, Bavarian, and Munich holidays (from Jollyday), prunes the JSON
+archive to 30 reports, and writes a static site to `site/`. GitHub Actions
+deploys that site to GitHub Pages. Configure the repository's Pages source as
+**GitHub Actions** and add the `OPENCODE_API_KEY` Actions secret before
+scheduled runs.
+
 See [the architecture guide](docs/ARCHITECTURE.md#24-section-assembly-rules)
 for report selection and source-failure behavior.
 

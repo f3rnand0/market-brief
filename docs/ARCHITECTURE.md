@@ -244,13 +244,26 @@ from its request coroutine. Concurrent calls for the same report date share one
 in-flight run; the run is detached from the requesting coroutine, so a
 disconnected client cannot cancel work shared by another caller.
 
-A scheduler (wired in the composition root, not part of the use case) triggers
-`GenerateDailyReport` every weekday at 09:00 Europe/Berlin (CET/CEST aware); an
-HTTP endpoint also supports on-demand runs. `DailyReportScheduler` owns no
-business logic: it takes the current instant from an injected `Clock`, sleeps
-until the next weekday 09:00 in the Berlin zone, runs the supplied action, and
-repeats. A failed run is logged and the schedule continues, so one provider
-outage does not silence the next scheduled report.
+A scheduler (wired in the composition root, not part of the use case) checks
+`GenerateDailyReport` every weekday at 09:00 Europe/Berlin (CET/CEST aware),
+skipping Munich holidays; an HTTP endpoint also supports on-demand runs.
+`DailyReportScheduler` owns no business logic: it takes the current instant
+from an injected `Clock`, sleeps until the next weekday 09:00 in the Berlin
+zone, runs the supplied action, and repeats. A failed run is logged and the
+schedule continues, so one provider outage does not silence the next scheduled
+report.
+
+GitHub Actions also runs `generate-report` as a short-lived batch process. It
+selects yesterday from the Europe/Berlin calendar, skips weekends and holidays
+observed in Munich, saves JSON, prunes reports older than the latest 30 dates,
+and renders `site/index.html` plus dated pages in `site/reports/`. The report
+`ReportCalendar` uses Jollyday's Germany calendar with the Bavaria and Munich
+hierarchy, which includes nationwide dates, Bavarian Corpus Christi and All
+Saints' Day, and Munich Assumption Day while excluding Augsburg's Peace
+Festival. The workflow schedules both UTC equivalents of 08:50 Berlin time and
+checks the local clock and report date before generation. The report archive
+retains report dates in the latest 30 calendar days. This does not depend on the
+long-lived HTTP server or its in-process scheduler.
 
 ---
 

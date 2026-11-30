@@ -35,7 +35,7 @@ import kotlinx.html.unsafe
 
 object ReportHtml {
 
-    fun render(report: ReportDto): String {
+    fun render(report: ReportDto, archiveDates: List<String> = emptyList()): String {
         val indexQuotes = indexBoard(report.snapshot)
         val sourceCount = (report.regionalNews.values.flatten() + report.companySectorNews + report.otherNews)
             .map { it.source.articleId }
@@ -69,6 +69,11 @@ object ReportHtml {
                         a("#regional-desk") { +"Regional desks" }
                         a("#company-watch") { +"Company watch" }
                         a("#cross-asset") { +"Cross-asset" }
+                    }
+                    if (archiveDates.isNotEmpty()) {
+                        nav("report-nav") {
+                            archiveDates.forEach { date -> a("reports/$date.html") { +date } }
+                        }
                     }
                     div("report-provenance") {
                         span { +"Generated " }

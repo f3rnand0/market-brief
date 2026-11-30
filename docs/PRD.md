@@ -95,7 +95,8 @@ Ollama, OpenRouter, etc. are swappable. Extraction uses LangChain4j
 
 ## 10. Schedule and persistence
 
-- Runs every weekday at **09:00 Europe/Berlin** (CET/CEST aware). The data
+- Runs every eligible weekday at about **09:00 Europe/Berlin** (CET/CEST aware)
+  through a short-lived GitHub Actions runner. The data
   window is the **previous calendar day**.
 - Reports and evaluation results are stored as JSON files; no database is
   required.

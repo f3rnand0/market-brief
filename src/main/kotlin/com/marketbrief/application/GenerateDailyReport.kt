@@ -40,8 +40,9 @@ class GenerateDailyReport(
         require(extractionParallelism > 0) { "extractionParallelism must be positive" }
     }
 
-    suspend fun generate(): Report {
-        val date = LocalDate.now(clock)
+    suspend fun generate(): Report = generate(LocalDate.now(clock))
+
+    suspend fun generate(date: LocalDate): Report {
         val generation = inFlight.computeIfAbsent(date) {
             generationScope.async(start = CoroutineStart.LAZY) { generateReport(date) }
         }

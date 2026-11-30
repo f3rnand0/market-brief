@@ -1,6 +1,9 @@
 package com.marketbrief
 
+import com.marketbrief.adapters.report.JsonReportStore
+import com.marketbrief.config.ApplicationConfigLoader
 import com.marketbrief.http.ReportDependencies
+import com.marketbrief.http.ReportHtml
 import com.marketbrief.http.evalRoutes
 import com.marketbrief.http.reportRoutes
 import com.marketbrief.reportformat.ReportMapper
@@ -20,8 +23,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import java.nio.file.Files
+import java.nio.file.Path
+import java.time.Clock
+import java.time.LocalDate
+import java.time.ZoneId
 
-fun main() {
+fun main(args: Array<String>) {
+    if (args.isNotEmpty()) {
+        require(args.contentEquals(arrayOf("generate-report"))) { "Usage: generate-report" }
+        runBlocking { generateAndPublish() }
+        return
+    }
     val port = resolvePort(System.getenv("PORT"))
     val httpClient = HttpClient(CIO)
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -35,6 +49,51 @@ fun main() {
     } finally {
         applicationScope.cancel()
         httpClient.close()
+    }
+}
+
+private suspend fun generateAndPublish() {
+    val zone = ZoneId.of("Europe/Berlin")
+    val today = LocalDate.now(Clock.system(zone))
+    if (!ReportCalendar.isReportDay(today)) {
+        println("Skipping report generation for $today")
+        return
+    }
+    val reportDate = today.minusDays(1)
+    val httpClient = HttpClient(CIO)
+    try {
+        val report = CompositionRoot.generateDailyReport(httpClient = httpClient).generate(reportDate)
+        val reportsDir = Path.of(ApplicationConfigLoader.load().storage.reportsDir)
+        StaticReportSite(reportsDir).publish()
+        println("Generated and published report for ${report.date}")
+    } finally {
+        httpClient.close()
+    }
+}
+
+private class StaticReportSite(private val reportsDirectory: Path) {
+    fun publish() {
+        val reports = JsonReportStore(reportsDirectory)
+        val datedFiles = Files.list(reportsDirectory).use { paths ->
+            paths.filter { it.fileName.toString().matches(Regex("\\d{4}-\\d{2}-\\d{2}\\.json")) }
+                .toList()
+        }
+        val dates = datedFiles.map { LocalDate.parse(it.fileName.toString().removeSuffix(".json")) }.sortedDescending()
+        val latestDate = dates.firstOrNull() ?: return
+        val retained = dates.filter { !it.isBefore(latestDate.minusDays(29)) }.toSet()
+        dates.filterNot { it in retained }.forEach { Files.deleteIfExists(reportsDirectory.resolve("$it.json")) }
+        val siteDirectory = Path.of("site")
+        val archiveDirectory = siteDirectory.resolve("reports")
+        Files.createDirectories(archiveDirectory)
+        Files.list(archiveDirectory).use { paths -> paths.forEach { Files.deleteIfExists(it) } }
+        retained.sortedDescending().forEach { date ->
+            val report = reports.load(date) ?: return@forEach
+            val html = ReportHtml.render(ReportMapper.toDto(report))
+            Files.writeString(archiveDirectory.resolve("$date.html"), html)
+        }
+        val latest = retained.maxOrNull()?.let(reports::load) ?: return
+        val index = ReportHtml.render(ReportMapper.toDto(latest), retained.sortedDescending().map(LocalDate::toString))
+        Files.writeString(siteDirectory.resolve("index.html"), index)
     }
 }
 
