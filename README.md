@@ -38,12 +38,14 @@ curl -X POST http://localhost:8080/report/generate
 # The response contains the report date. Substitute it in either URL:
 curl http://localhost:8080/report/2026-10-28
 curl http://localhost:8080/report/2026-10-28.html
+# Open http://localhost:8080/ for the latest saved HTML report
 ```
 
 The endpoint uses the current report date and covers the previous calendar day.
-The scheduler also runs daily at 09:00 Europe/Berlin. JSON reports are saved
-under `storage.reportsDir` (default `data/reports`) as `<date>.json`; the HTML
-endpoint renders the saved report in its response. To save the HTML locally:
+The scheduler also runs every weekday at 09:00 Europe/Berlin (CET/CEST aware).
+The home page renders the latest saved report. JSON reports are saved under
+`storage.reportsDir` (default `data/reports`) as `<date>.json`; the dated HTML
+endpoint renders a saved report in its response. To save the HTML locally:
 
 ```bash
 curl http://localhost:8080/report/2026-10-28.html \

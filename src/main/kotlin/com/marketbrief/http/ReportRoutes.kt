@@ -14,6 +14,15 @@ import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
 fun Route.reportRoutes(dependencies: ReportDependencies) {
+    get("/") {
+        val report = dependencies.reportStore.loadLatest()
+        if (report == null) {
+            call.respond(HttpStatusCode.NotFound, ErrorDto("No report has been generated yet"))
+        } else {
+            call.respondText(ReportHtml.render(ReportMapper.toDto(report)), ContentType.Text.Html)
+        }
+    }
+
     post("/report/generate") {
         val report = dependencies.generateDailyReport.generate()
         call.respond(ReportMapper.toDto(report))

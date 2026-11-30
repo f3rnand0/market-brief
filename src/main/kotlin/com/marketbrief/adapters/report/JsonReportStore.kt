@@ -33,5 +33,19 @@ class JsonReportStore(private val directory: Path) : ReportStore {
         return if (Files.exists(path)) ReportMapper.decode(Files.readString(path)) else null
     }
 
+    override fun loadLatest(): Report? {
+        if (!Files.isDirectory(directory)) return null
+        return Files.list(directory).use { paths ->
+            paths.filter { it.fileName.toString().matches(REPORT_FILE_PATTERN) }
+                .map { ReportMapper.decode(Files.readString(it)) }
+                .max(Comparator.comparing(Report::date))
+                .orElse(null)
+        }
+    }
+
     private fun pathFor(date: LocalDate): Path = directory.resolve("$date.json")
+
+    private companion object {
+        val REPORT_FILE_PATTERN = Regex("\\d{4}-\\d{2}-\\d{2}\\.json")
+    }
 }

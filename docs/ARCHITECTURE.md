@@ -245,12 +245,12 @@ in-flight run; the run is detached from the requesting coroutine, so a
 disconnected client cannot cancel work shared by another caller.
 
 A scheduler (wired in the composition root, not part of the use case) triggers
-`GenerateDailyReport` at 09:00 Europe/Berlin (CET/CEST aware); an HTTP endpoint
-also supports on-demand runs. `DailyReportScheduler` owns no business logic: it
-takes the current instant from an injected `Clock`, sleeps until the next 09:00
-in the Berlin zone, runs the supplied action, and repeats. A failed run is
-logged and the schedule continues, so one provider outage does not silence the
-next day's report.
+`GenerateDailyReport` every weekday at 09:00 Europe/Berlin (CET/CEST aware); an
+HTTP endpoint also supports on-demand runs. `DailyReportScheduler` owns no
+business logic: it takes the current instant from an injected `Clock`, sleeps
+until the next weekday 09:00 in the Berlin zone, runs the supplied action, and
+repeats. A failed run is logged and the schedule continues, so one provider
+outage does not silence the next scheduled report.
 
 ---
 
@@ -317,6 +317,7 @@ instruments travel as `missing` inside their asset-class group and render as
 | Method | Path                       | Purpose                          |
 |--------|----------------------------|----------------------------------|
 | GET    | `/health`                  | Liveness                         |
+| GET    | `/`                         | Latest saved report as HTML      |
 | POST   | `/report/generate`         | Trigger `GenerateDailyReport`    |
 | GET    | `/report/{date}`           | JSON report                      |
 | GET    | `/report/{date}.html`      | Rendered HTML (kotlinx.html)     |
