@@ -27,8 +27,18 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import java.nio.file.Path
 import java.time.Clock
+import java.time.LocalDate
 
 object CompositionRoot {
+
+    fun generateDailyReport(
+        config: ApplicationConfig = ApplicationConfigLoader.load(),
+        env: Map<String, String> = System.getenv(),
+        httpClient: HttpClient = HttpClient(CIO),
+    ): GenerateDailyReport {
+        val dependencies = build(config, env, httpClient)
+        return dependencies.generateDailyReport
+    }
 
     fun build(
         config: ApplicationConfig = ApplicationConfigLoader.load(),
@@ -75,13 +85,19 @@ object CompositionRoot {
         )
     }
 
-    fun scheduler(generateDailyReport: GenerateDailyReport, clock: Clock = Clock.systemUTC()): DailyReportScheduler =
-        DailyReportScheduler(
+    fun scheduler(generateDailyReport: GenerateDailyReport, clock: Clock = Clock.systemUTC()): DailyReportScheduler {
+        val zone = DailyReportScheduler.REPORT_ZONE
+        return DailyReportScheduler(
             clock = clock,
-            zone = DailyReportScheduler.REPORT_ZONE,
+            zone = zone,
             triggerTime = DailyReportScheduler.REPORT_TIME,
-            action = generateDailyReport::generate,
+            action = {
+                if (ReportCalendar.isReportDay(LocalDate.now(clock.withZone(zone)))) {
+                    generateDailyReport.generate()
+                }
+            },
         )
+    }
 }
 
 fun ApplicationConfig.toOpenAiCompatibleConfig(env: Map<String, String> = System.getenv()): OpenAiCompatibleConfig {

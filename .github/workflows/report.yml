@@ -1,0 +1,80 @@
+name: Generate Report
+
+on:
+  schedule:
+    - cron: '50 6 * * 1-5'
+    - cron: '50 7 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: report-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/configure-pages@v5
+      - name: Check Berlin schedule and existing report
+        id: guard
+        shell: bash
+        run: |
+          berlin_now="$(TZ=Europe/Berlin date '+%H:%M')"
+          berlin_day="$(TZ=Europe/Berlin date '+%F')"
+          report_date="$(TZ=Europe/Berlin date -d yesterday '+%F')"
+          if [[ "${GITHUB_EVENT_NAME}" == "schedule" && ( "${berlin_now}" < "08:50" || "${berlin_now}" >= "10:00" ) ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Skipping schedule at ${berlin_now} Berlin time"
+          elif [[ "$(date -u -d "${berlin_day}" '+%u')" -gt 5 ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Skipping weekend"
+          elif [[ -f "data/reports/${report_date}.json" ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Report ${report_date} already exists"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "date=${report_date}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Generate report and static pages
+        id: generate
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+        run: |
+          ./gradlew run --args=generate-report
+          if [[ -f "data/reports/${{ steps.guard.outputs.date }}.json" ]]; then
+            echo "generated=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "generated=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Commit report archive
+        if: steps.guard.outputs.skip != 'true' && steps.generate.outputs.generated == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/reports site
+          git commit -m "Publish market report for ${{ steps.guard.outputs.date }}" || exit 1
+          git push
+      - uses: actions/upload-pages-artifact@v3
+        if: hashFiles('site/index.html') != ''
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: hashFiles('site/index.html') != ''
+        uses: actions/deploy-pages@v4

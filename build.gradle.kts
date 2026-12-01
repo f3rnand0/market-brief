@@ -21,6 +21,9 @@ dependencies {
     implementation("dev.langchain4j:langchain4j-open-ai")
     implementation("com.charleskorn.kaml:kaml:0.104.0")
     implementation("org.jsoup:jsoup:1.20.1")
+    implementation("de.jollyday:jollyday:0.5.10")
+    implementation("javax.xml.bind:jaxb-api:2.4.0-b180830.0359")
+    runtimeOnly("org.glassfish.jaxb:jaxb-runtime:2.4.0-b180830.0438")
 
     implementation("io.ktor:ktor-server-core:$ktorVersion")
     implementation("io.ktor:ktor-server-netty:$ktorVersion")
