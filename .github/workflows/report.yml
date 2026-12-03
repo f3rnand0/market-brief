@@ -33,13 +33,24 @@ jobs:
       - name: Check Berlin schedule and existing report
         id: guard
         shell: bash
+        env:
+          SCHEDULE_CRON: ${{ github.event.schedule }}
         run: |
-          berlin_now="$(TZ=Europe/Berlin date '+%H:%M')"
           berlin_day="$(TZ=Europe/Berlin date '+%F')"
           report_date="$(TZ=Europe/Berlin date -d yesterday '+%F')"
-          if [[ "${GITHUB_EVENT_NAME}" == "schedule" ]] && [[ "${berlin_now}" < "08:50" || "${berlin_now}" > "09:59" ]]; then
+          if [[ "${GITHUB_EVENT_NAME}" == "schedule" ]]; then
+            berlin_offset="$(TZ=Europe/Berlin date '+%z')"
+            case "${berlin_offset}" in
+              +0100) expected_schedule='50 7 * * 1-5' ;;
+              +0200) expected_schedule='50 6 * * 1-5' ;;
+              *) expected_schedule='' ;;
+            esac
+          else
+            expected_schedule=''
+          fi
+          if [[ "${GITHUB_EVENT_NAME}" == "schedule" && "${SCHEDULE_CRON}" != "${expected_schedule}" ]]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "Skipping schedule at ${berlin_now} Berlin time"
+            echo "Skipping ${SCHEDULE_CRON} for Berlin UTC offset ${berlin_offset}"
           elif [[ "$(date -u -d "${berlin_day}" '+%u')" -gt 5 ]]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Skipping weekend"
@@ -67,7 +78,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/reports site
+          git add -f data/reports
+          git add site
           git commit -m "Publish market report for ${{ steps.guard.outputs.date }}" || exit 1
           git push
       - uses: actions/upload-pages-artifact@v3
