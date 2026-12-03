@@ -261,9 +261,11 @@ and renders `site/index.html` plus dated pages in `site/reports/`. The report
 hierarchy, which includes nationwide dates, Bavarian Corpus Christi and All
 Saints' Day, and Munich Assumption Day while excluding Augsburg's Peace
 Festival. The workflow schedules both UTC equivalents of 08:50 Berlin time and
-checks the local clock and report date before generation. The report archive
-retains report dates in the latest 30 calendar days. This does not depend on the
-long-lived HTTP server or its in-process scheduler.
+selects the matching trigger from its cron expression and Berlin's UTC offset.
+This remains valid if GitHub starts the scheduled run late. It checks the report
+date before generation, and the report archive retains report dates in the
+latest 30 calendar days. This does not depend on the long-lived HTTP server or
+its in-process scheduler.
 
 ---
 
