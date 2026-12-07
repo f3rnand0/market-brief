@@ -2,8 +2,7 @@ name: Generate Report
 
 on:
   schedule:
-    - cron: '50 6 * * 1-5'
-    - cron: '50 7 * * 1-5'
+    - cron: '50 6,7,8,10,12,14 * * 1-5'
   workflow_dispatch:
 
 permissions:
@@ -33,24 +32,13 @@ jobs:
       - name: Check Berlin schedule and existing report
         id: guard
         shell: bash
-        env:
-          SCHEDULE_CRON: ${{ github.event.schedule }}
         run: |
+          berlin_now="$(TZ=Europe/Berlin date '+%H:%M')"
           berlin_day="$(TZ=Europe/Berlin date '+%F')"
           report_date="$(TZ=Europe/Berlin date -d yesterday '+%F')"
-          if [[ "${GITHUB_EVENT_NAME}" == "schedule" ]]; then
-            berlin_offset="$(TZ=Europe/Berlin date '+%z')"
-            case "${berlin_offset}" in
-              +0100) expected_schedule='50 7 * * 1-5' ;;
-              +0200) expected_schedule='50 6 * * 1-5' ;;
-              *) expected_schedule='' ;;
-            esac
-          else
-            expected_schedule=''
-          fi
-          if [[ "${GITHUB_EVENT_NAME}" == "schedule" && "${SCHEDULE_CRON}" != "${expected_schedule}" ]]; then
+          if [[ "${GITHUB_EVENT_NAME}" == "schedule" && "${berlin_now}" < "08:50" ]]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "Skipping ${SCHEDULE_CRON} for Berlin UTC offset ${berlin_offset}"
+            echo "Skipping scheduled run at ${berlin_now} Berlin time"
           elif [[ "$(date -u -d "${berlin_day}" '+%u')" -gt 5 ]]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Skipping weekend"

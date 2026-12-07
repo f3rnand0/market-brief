@@ -260,12 +260,13 @@ and renders `site/index.html` plus dated pages in `site/reports/`. The report
 `ReportCalendar` uses Jollyday's Germany calendar with the Bavaria and Munich
 hierarchy, which includes nationwide dates, Bavarian Corpus Christi and All
 Saints' Day, and Munich Assumption Day while excluding Augsburg's Peace
-Festival. The workflow schedules both UTC equivalents of 08:50 Berlin time and
-selects the matching trigger from its cron expression and Berlin's UTC offset.
-This remains valid if GitHub starts the scheduled run late. It checks the report
-date before generation, and the report archive retains report dates in the
-latest 30 calendar days. This does not depend on the long-lived HTTP server or
-its in-process scheduler.
+Festival. The workflow schedules both UTC equivalents of 08:50 Berlin time,
+plus weekday catch-up triggers through the afternoon. Scheduled runs before
+08:50 Berlin time are skipped; a delayed or later catch-up run can generate the
+report if that date is still missing. The existing-report check prevents a
+second archive commit after a successful run. The report archive retains report
+dates in the latest 30 calendar days. This does not depend on the long-lived
+HTTP server or its in-process scheduler.
 
 ---
 
