@@ -1,9 +1,9 @@
 # Market brief vocabulary
 
-A daily report of the most important global investment-market news, generated
-from free web sources and market data.
+Use these terms consistently in code, prompts, and project documents. This is
+the canonical vocabulary for the domain model.
 
-## Language
+## Report model
 
 **Report**:
 The daily output: a structured JSON document and its rendered HTML page. It
@@ -62,7 +62,8 @@ publication date. For live news, `body` must contain text extracted from the
 publisher page; a headline or RSS teaser alone is not an Article for extraction.
 
 **Region**:
-A geographic category on a NewsItem: US, China, Europe, Latam, Asia, or Global.
+A geographic category on a NewsItem: `US`, `CHINA`, `EUROPE`, `LATAM`, `ASIA`,
+or `GLOBAL`.
 
 **Subject**:
 What a NewsItem is about: a company/ticker, a sector, an index, or an asset
@@ -72,6 +73,8 @@ class.
 A number with a unit extracted inside a NewsItem (e.g. "−1.2%", "$42B"). Must
 be source-backed.
 _Avoid_: value, figure
+
+## Evaluation
 
 **Gold set**:
 The manually labeled ground truth used to score extraction. It contains
@@ -92,6 +95,8 @@ unsupported, or indeterminate.
 
 **Eval report**:
 A versioned record of extraction metrics, stored as JSON and Markdown.
+
+## Reporting calendar
 
 **Previous day**:
 The calendar day before the report date; this defines the report's news window.

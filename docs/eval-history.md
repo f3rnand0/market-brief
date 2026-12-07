@@ -12,7 +12,7 @@
 | Claim-support judge | `minimax-m3` |
 | Duration | About 39 minutes |
 | Estimated cost | 0.14624565 USD |
-| Full report | [JSON](../data/evals/8c077a67-2494-42f4-843e-8ecd8c4874e8.json) · [Markdown](../data/evals/8c077a67-2494-42f4-843e-8ecd8c4874e8.md) |
+| Full report files | `storage.evalsDir/8c077a67-2494-42f4-843e-8ecd8c4874e8.json` and `storage.evalsDir/8c077a67-2494-42f4-843e-8ecd8c4874e8.md` (default: `data/evals`) |
 
 ### Results
 

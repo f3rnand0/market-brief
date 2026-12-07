@@ -1,12 +1,14 @@
-# Discovery is deterministic; the LLM only extracts
+# Discover Articles deterministically; use the LLM for extraction
 
-The report's live inputs are **discovered** deterministically from configured
-RSS feeds and GDELT; the evaluation pipeline uses a packaged corpus. An LLM
-extracts NewsItems from those Articles. We do not use an AI agent to browse the
-open web for articles.
+## Decision
 
-Rationale: browsing is more expensive (token volume spent on discarded pages),
-non-deterministic (breaks the eval loop's reproducibility and auditability),
-and unnecessary — the instrument set and regions are fixed, so the required
-outlets are enumerable. Discovery stays deterministic; the LLM spend is
-confined to extraction, where it earns its keep.
+Discover live Articles from configured RSS feeds and GDELT. Use the packaged
+corpus for evaluation. The LLM extracts `NewsItem`s from Articles; it does not
+browse the open web to find them.
+
+## Rationale
+
+Deterministic discovery makes inputs reproducible and auditable, and avoids
+spending tokens on pages that will be discarded. The instrument set and regions
+are fixed, so relevant outlets can be enumerated. LLM usage stays within
+extraction.

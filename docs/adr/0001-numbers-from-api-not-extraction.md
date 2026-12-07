@@ -1,9 +1,14 @@
-# Market numbers come from a data API, never from LLM extraction
+# Snapshot numbers come from market-data APIs
 
-The snapshot's levels and moves come from market-data APIs; the LLM does not
-extract market numbers from article prose. The summary may use cited news prose
-for a move's cause. This keeps provider-reported values separate from
-extracted claims.
+## Decision
 
-Yahoo Finance is primary and CNBC fills fixed-income gaps. When both return an
-instrument, the Yahoo quote wins. The sources run concurrently.
+Use market-data APIs for snapshot levels and moves. The LLM may extract a
+cited explanation for a move, but it does not supply the snapshot number.
+
+Yahoo Finance is primary; CNBC fills fixed-income gaps. Query both sources
+concurrently and prefer Yahoo when both return the same instrument.
+
+## Rationale
+
+Provider-reported values stay distinct from numbers extracted from article
+prose, and the report can still include a source-backed explanation for a move.

@@ -12,7 +12,7 @@ See [`docs/PRD.md`](docs/PRD.md) for the product spec,
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design, and
 [`docs/GLOSSARY.md`](docs/GLOSSARY.md) for domain vocabulary.
 
-## Run
+## Run the server
 
 Set the API key variable named by `llm.apiKeyEnv` in
 [`config/application.yml`](config/application.yml) before starting the server;
@@ -41,9 +41,9 @@ curl http://localhost:8080/report/2026-10-28.html
 # Open http://localhost:8080/ for the latest saved HTML report
 ```
 
-The endpoint uses the current report date and covers the previous calendar day.
-The scheduler also runs every weekday at 09:00 Europe/Berlin (CET/CEST aware).
-The home page renders the latest saved report. JSON reports are saved under
+The endpoint uses today's report date and covers the previous calendar day.
+The server scheduler runs at 09:00 Europe/Berlin on eligible report days. The
+home page renders the latest saved report. JSON reports are saved under
 `storage.reportsDir` (default `data/reports`) as `<date>.json`; the dated HTML
 endpoint renders a saved report in its response. To save the HTML locally:
 
@@ -53,19 +53,23 @@ curl http://localhost:8080/report/2026-10-28.html \
 ```
 
 Run the one-shot generator locally with `./gradlew run --args=generate-report`.
-It uses the Europe/Berlin date, covers only the previous calendar day, skips
-weekends and German nationwide, Bavarian, and Munich holidays (from Jollyday),
-keeps the latest 30 calendar days of reports, and writes a static site to
-`site/`. GitHub Actions restores the existing JSON archive from GitHub Pages,
-adds the new report, and deploys the complete site without pushing report files
-to a Git branch. To backfill a missing report, manually run **Generate Report**
-and enter its date as `YYYY-MM-DD`; the date must be within the retained archive
+By default, it uses the Europe/Berlin calendar, covers the previous calendar
+day, skips ineligible run days, retains reports within 30 calendar days of the
+newest archived report, and writes a static site to `site/`. Set
+`REPORT_DATE=YYYY-MM-DD` to generate a specific report date locally.
+
+GitHub Actions restores the JSON archive from the current GitHub Pages site,
+adds a missing report, and deploys the complete site. Report files are not
+committed to a Git branch. To backfill a missing report, manually run **Generate
+Report** and enter its date as `YYYY-MM-DD`; the date must be within the archive
 window when an archive already exists. Configure the repository's Pages source
 as **GitHub Actions** and add the `OPENCODE_API_KEY` Actions secret before
-scheduled runs.
+scheduled runs. The [architecture guide](docs/ARCHITECTURE.md#3-application-layer-application)
+describes the scheduler, archive, and recovery behavior.
 
-See [the architecture guide](docs/ARCHITECTURE.md#24-section-assembly-rules)
-for report selection and source-failure behavior.
+See [section 2.4](docs/ARCHITECTURE.md#24-section-assembly-rules) for report
+selection and [section 4](docs/ARCHITECTURE.md#4-adapters-layer-adapters) for
+source-failure behavior.
 
 ## Configuration
 
