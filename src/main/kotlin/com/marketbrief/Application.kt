@@ -97,7 +97,7 @@ private class StaticReportSite(private val reportsDirectory: Path) {
             Files.copy(
                 reportsDirectory.resolve("$date.json"),
                 archiveDirectory.resolve("$date.json"),
-                StandardCopyOption.REPLACE_EXISTING
+                StandardCopyOption.REPLACE_EXISTING,
             )
         }
         val retainedDates = retained.sortedDescending().map(LocalDate::toString)
