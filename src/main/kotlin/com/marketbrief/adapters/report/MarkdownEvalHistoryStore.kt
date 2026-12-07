@@ -48,8 +48,8 @@ class MarkdownEvalHistoryStore(
         appendLine("| Duration | About ${Duration.ofMillis(durationMillis).toMinutes()} minutes |")
         appendLine("| Estimated cost | ${report.metrics["cost.estimatedUsd"]?.toString() ?: "unavailable"} USD |")
         appendLine(
-            "| Full report | [JSON](../data/evals/${report.id}.json) · " +
-                "[Markdown](../data/evals/${report.id}.md) |",
+            "| Full report files | `storage.evalsDir/${report.id}.json` and " +
+                "`storage.evalsDir/${report.id}.md` (default: `data/evals`) |",
         )
         appendLine()
         appendLine("### Results")

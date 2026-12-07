@@ -1,25 +1,24 @@
 # AGENTS.md — market-brief
 
-## Documents
+## Project guidance
 
-- Read `docs/PRD.md` for product goals and constraints.
-- For code changes, read `docs/ARCHITECTURE.md` for current layers, ports, and
-  runtime behavior.
-- Use `docs/GLOSSARY.md` as the canonical domain vocabulary in code and docs.
+- For product scope and intended behavior, read `docs/PRD.md`.
+- Before changing runtime behavior, data flow, or package boundaries, read
+  `docs/ARCHITECTURE.md` for the current implementation and its limitations.
+- When naming domain concepts or writing about them, follow `docs/GLOSSARY.md`.
+- Keep implemented behavior separate from requirements and planned work. Update
+  the relevant document whenever a change makes it inaccurate.
 
-Keep current behavior distinct from product goals and unfinished work. When a
-change alters what a doc describes, update that doc.
-
-## Build gate
+## Build and style
 
 `./gradlew build` runs `ktlintCheck`, so a style violation fails the build.
-Fix with `./gradlew ktlintFormat` rather than hand-wrapping. Style lives in
-`.editorconfig` (`ktlint_code_style = intellij_idea`, 120 columns); do not
-reformat unrelated files to satisfy it.
+Fix violations with `./gradlew ktlintFormat` rather than hand-wrapping. Style
+lives in `.editorconfig` (`ktlint_code_style = intellij_idea`, 120 columns);
+limit formatting changes to files needed to pass the check.
 
-## Version pinning (upgrade rules)
+## Dependency upgrades
 
-The couplings no config file confesses:
+Preserve these tested compatibility constraints when upgrading dependencies:
 
 - **Gradle ↔ Kotlin plugin**: the Kotlin plugin sets a minimum Gradle version.
   Upgrade the two together against the Kotlin–Gradle compatibility matrix.
@@ -39,7 +38,7 @@ The couplings no config file confesses:
   fails the build with a parse error, not a style error — bump ktlint with the
   Kotlin plugin.
 
-## Naming
+## Kotlin naming
 
 Name classes and interfaces with noun phrases. Name collaborators with agent
 nouns — `MarketDataFetcher`, `JsonReportStore`, `RssNewsSource` — and put the
@@ -48,13 +47,12 @@ with the action they perform, such as `GenerateDailyReport`.
 
 `*Data` names a record (a Kotlin `data class`), not a collaborator.
 
-## Comments
+## Comments and KDoc
 
-Use comments to preserve information the code cannot express, such as a
-non-obvious constraint, rationale, or gotcha. Use KDoc for caller-visible
-contracts the signature cannot express, such as failure semantics. Keep names,
-types, and structure responsible for explaining ordinary behavior.
+Use comments for constraints, rationale, and gotchas that code cannot express.
+Use KDoc for caller-visible contracts the signature cannot express, such as
+failure semantics. Names, types, and structure should explain ordinary
+behavior.
 
-Before finishing, review every comment you added or touched and delete any that
-fail this test. Prefer a clearer name or assertion when code can carry the
-intent.
+Before finishing, review every comment you added or changed. Remove comments
+when a clearer name, type, or assertion can express the intent.

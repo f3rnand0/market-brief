@@ -5,9 +5,16 @@ on:
     - cron: '50 6 * * 1-5'
     - cron: '50 7 * * 1-5'
   workflow_dispatch:
+    inputs:
+      report_date:
+        description: >-
+          Report date to generate or backfill (YYYY-MM-DD; blank uses yesterday
+          in Europe/Berlin)
+        required: false
+        type: string
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -30,14 +37,71 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: actions/configure-pages@v5
+        id: pages
+      - name: Restore report archive from Pages
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          if [[ -z "${PAGES_BASE_URL}" ]]; then
+            echo "GitHub Pages did not provide a base URL" >&2
+            exit 1
+          fi
+          mkdir -p data/reports
+          manifest_file="$(mktemp)"
+          manifest_status="$(curl --location --silent --show-error --output "${manifest_file}" --write-out '%{http_code}' "${PAGES_BASE_URL%/}/reports/index.json")"
+          case "${manifest_status}" in
+            200)
+              jq -e 'type == "object" and (.reports | type == "array")' "${manifest_file}" > /dev/null
+              while IFS= read -r report_date; do
+                if [[ ! "${report_date}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+                  echo "Invalid report date in Pages archive manifest: ${report_date}" >&2
+                  exit 1
+                fi
+                report_file="data/reports/${report_date}.json"
+                report_status="$(curl --location --silent --show-error --output "${report_file}" --write-out '%{http_code}' "${PAGES_BASE_URL%/}/reports/${report_date}.json")"
+                if [[ "${report_status}" != "200" ]]; then
+                  echo "Could not restore ${report_date}.json from Pages (HTTP ${report_status})" >&2
+                  exit 1
+                fi
+                jq -e --arg report_date "${report_date}" '.date == $report_date' "${report_file}" > /dev/null
+              done < <(jq -r '.reports[]' "${manifest_file}")
+              echo "Restored report archive from GitHub Pages"
+              ;;
+            404)
+              echo "No previously published report archive; starting a new archive"
+              ;;
+            *)
+              echo "Could not load Pages archive manifest (HTTP ${manifest_status})" >&2
+              exit 1
+              ;;
+          esac
       - name: Check Berlin schedule and existing report
         id: guard
         shell: bash
         env:
           SCHEDULE_CRON: ${{ github.event.schedule }}
+          REPORT_DATE_INPUT: ${{ inputs.report_date }}
         run: |
           berlin_day="$(TZ=Europe/Berlin date '+%F')"
-          report_date="$(TZ=Europe/Berlin date -d yesterday '+%F')"
+          latest_report_date="$(TZ=Europe/Berlin date -d yesterday '+%F')"
+          if [[ -n "${REPORT_DATE_INPUT}" ]]; then
+            if [[ ! "${REPORT_DATE_INPUT}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+              echo "report_date must use YYYY-MM-DD format" >&2
+              exit 1
+            fi
+            parsed_report_date="$(date -u -d "${REPORT_DATE_INPUT}" '+%F' 2>/dev/null || true)"
+            if [[ "${parsed_report_date}" != "${REPORT_DATE_INPUT}" ]]; then
+              echo "Invalid report_date: ${REPORT_DATE_INPUT}" >&2
+              exit 1
+            fi
+            if [[ "${REPORT_DATE_INPUT}" > "${latest_report_date}" ]]; then
+              echo "report_date cannot be later than ${latest_report_date}" >&2
+              exit 1
+            fi
+            report_date="${REPORT_DATE_INPUT}"
+          else
+            report_date="${latest_report_date}"
+          fi
           if [[ "${GITHUB_EVENT_NAME}" == "schedule" ]]; then
             berlin_offset="$(TZ=Europe/Berlin date '+%z')"
             case "${berlin_offset}" in
@@ -48,12 +112,21 @@ jobs:
           else
             expected_schedule=''
           fi
+          latest_archived_date="$(find data/reports -maxdepth 1 -type f -name '*.json' -printf '%f\n' | sed -nE 's/^([0-9]{4}-[0-9]{2}-[0-9]{2})\.json$/\1/p' | sort -r | head -n 1)"
+          if [[ -n "${latest_archived_date}" ]]; then
+            oldest_retained_date="$(date -u -d "${latest_archived_date} - 29 days" '+%F')"
+          else
+            oldest_retained_date=''
+          fi
           if [[ "${GITHUB_EVENT_NAME}" == "schedule" && "${SCHEDULE_CRON}" != "${expected_schedule}" ]]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Skipping ${SCHEDULE_CRON} for Berlin UTC offset ${berlin_offset}"
-          elif [[ "$(date -u -d "${berlin_day}" '+%u')" -gt 5 ]]; then
+          elif [[ "${GITHUB_EVENT_NAME}" == "schedule" && "$(date -u -d "${berlin_day}" '+%u')" -gt 5 ]]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Skipping weekend"
+          elif [[ -n "${REPORT_DATE_INPUT}" && -n "${oldest_retained_date}" && "${report_date}" < "${oldest_retained_date}" ]]; then
+            echo "report_date is outside the 30-day archive window (oldest retained date: ${oldest_retained_date})" >&2
+            exit 1
           elif [[ -f "data/reports/${report_date}.json" ]]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Report ${report_date} already exists"
@@ -66,6 +139,7 @@ jobs:
         if: steps.guard.outputs.skip != 'true'
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          REPORT_DATE: ${{ inputs.report_date }}
         run: |
           ./gradlew run --args=generate-report
           if [[ -f "data/reports/${{ steps.guard.outputs.date }}.json" ]]; then
@@ -73,20 +147,11 @@ jobs:
           else
             echo "generated=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Commit report archive
-        if: steps.guard.outputs.skip != 'true' && steps.generate.outputs.generated == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f data/reports
-          git add site
-          git commit -m "Publish market report for ${{ steps.guard.outputs.date }}" || exit 1
-          git push
       - uses: actions/upload-pages-artifact@v3
-        if: hashFiles('site/index.html') != ''
+        if: steps.generate.outputs.generated == 'true'
         with:
           path: site
       - name: Deploy to GitHub Pages
         id: deployment
-        if: hashFiles('site/index.html') != ''
+        if: steps.generate.outputs.generated == 'true'
         uses: actions/deploy-pages@v4

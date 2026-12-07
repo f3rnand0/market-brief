@@ -245,27 +245,40 @@ in-flight run; the run is detached from the requesting coroutine, so a
 disconnected client cannot cancel work shared by another caller.
 
 A scheduler (wired in the composition root, not part of the use case) checks
-`GenerateDailyReport` every weekday at 09:00 Europe/Berlin (CET/CEST aware),
-skipping Munich holidays; an HTTP endpoint also supports on-demand runs.
-`DailyReportScheduler` owns no business logic: it takes the current instant
-from an injected `Clock`, sleeps until the next weekday 09:00 in the Berlin
-zone, runs the supplied action, and repeats. A failed run is logged and the
-schedule continues, so one provider outage does not silence the next scheduled
-report.
+`GenerateDailyReport` at 09:00 Europe/Berlin (CET/CEST aware), skipping
+weekends and Munich holidays. `DailyReportScheduler` reads the current instant
+from an injected `Clock`, sleeps until the next eligible run, invokes the
+supplied action, and repeats. A failed run is logged; the next scheduled run
+still proceeds. The HTTP endpoint also supports on-demand runs.
 
-GitHub Actions also runs `generate-report` as a short-lived batch process. It
-selects yesterday from the Europe/Berlin calendar, skips weekends and holidays
-observed in Munich, saves JSON, prunes reports older than the latest 30 dates,
-and renders `site/index.html` plus dated pages in `site/reports/`. The report
 `ReportCalendar` uses Jollyday's Germany calendar with the Bavaria and Munich
-hierarchy, which includes nationwide dates, Bavarian Corpus Christi and All
-Saints' Day, and Munich Assumption Day while excluding Augsburg's Peace
-Festival. The workflow schedules both UTC equivalents of 08:50 Berlin time and
-selects the matching trigger from its cron expression and Berlin's UTC offset.
-This remains valid if GitHub starts the scheduled run late. It checks the report
-date before generation, and the report archive retains report dates in the
-latest 30 calendar days. This does not depend on the long-lived HTTP server or
-its in-process scheduler.
+hierarchy: nationwide dates, Bavarian Corpus Christi and All Saints' Day, and
+Munich Assumption Day are excluded; Augsburg's Peace Festival is not.
+
+### Scheduled publishing and backfills
+
+The **Generate Report** GitHub Actions workflow runs the one-shot generator on
+a short-lived runner. It restores the JSON archive listed in the current Pages
+deployment's `reports/index.json`, then generates the previous calendar day's
+report. The generator retains report dates from the newest archive date back 29
+calendar days, then writes `site/index.html`, dated HTML and JSON files under
+`site/reports/`, and a JSON manifest of retained dates. Actions deploys that
+complete site as a Pages artifact; it does not push report files to a Git
+branch. The workflow runs independently of the long-lived server and its
+scheduler.
+
+The workflow schedules both UTC equivalents of 08:50 Berlin time and accepts
+only the cron matching Berlin's current UTC offset. This makes the selected run
+stable across CET/CEST changes and delayed Actions starts.
+
+A scheduled run checks whether its selected report date already exists and
+skips it when present. It does not search for or generate older missing dates.
+If a run failed, dispatch **Generate Report** with `report_date` set to the
+missing date (`YYYY-MM-DD`); a blank input selects yesterday. Backfills cannot
+be future dated and, when an archive exists, must be within 30 calendar days of
+its latest report (no earlier than 29 calendar days before it). The workflow
+restores the existing archive before publishing the backfill, so later reports
+remain available.
 
 ---
 

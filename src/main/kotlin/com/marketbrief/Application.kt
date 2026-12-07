@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
@@ -55,11 +56,14 @@ fun main(args: Array<String>) {
 private suspend fun generateAndPublish() {
     val zone = ZoneId.of("Europe/Berlin")
     val today = LocalDate.now(Clock.system(zone))
-    if (!ReportCalendar.isReportDay(today)) {
+    val reportDateOverride = System.getenv("REPORT_DATE")
+        ?.takeIf { it.isNotBlank() }
+        ?.let(LocalDate::parse)
+    if (reportDateOverride == null && !ReportCalendar.isReportDay(today)) {
         println("Skipping report generation for $today")
         return
     }
-    val reportDate = today.minusDays(1)
+    val reportDate = reportDateOverride ?: today.minusDays(1)
     val httpClient = HttpClient(CIO)
     try {
         val report = CompositionRoot.generateDailyReport(httpClient = httpClient).generate(reportDate)
@@ -90,9 +94,17 @@ private class StaticReportSite(private val reportsDirectory: Path) {
             val report = reports.load(date) ?: return@forEach
             val html = ReportHtml.render(ReportMapper.toDto(report))
             Files.writeString(archiveDirectory.resolve("$date.html"), html)
+            Files.copy(
+                reportsDirectory.resolve("$date.json"),
+                archiveDirectory.resolve("$date.json"),
+                StandardCopyOption.REPLACE_EXISTING,
+            )
         }
+        val retainedDates = retained.sortedDescending().map(LocalDate::toString)
+        val manifest = retainedDates.joinToString(separator = ",", prefix = "[", postfix = "]") { "\"$it\"" }
+        Files.writeString(archiveDirectory.resolve("index.json"), "{\"reports\":$manifest}\n")
         val latest = retained.maxOrNull()?.let(reports::load) ?: return
-        val index = ReportHtml.render(ReportMapper.toDto(latest), retained.sortedDescending().map(LocalDate::toString))
+        val index = ReportHtml.render(ReportMapper.toDto(latest), retainedDates)
         Files.writeString(siteDirectory.resolve("index.html"), index)
     }
 }

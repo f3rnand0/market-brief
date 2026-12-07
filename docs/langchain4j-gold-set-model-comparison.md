@@ -1,11 +1,14 @@
-# LangChain4j Gold-set model comparison
+# Gold-set model comparison with LangChain4j
 
-## Purpose
+This document describes the opt-in live comparison test, its cost assumptions,
+and how to interpret its results.
 
-This opt-in live test compares OpenAI-compatible models on the packaged Gold
-set using the production `RunEval` pipeline. Every model receives the same
-labeled Articles and scoring logic. The claim-support judge is shared across
-all model runs, so its model must stay fixed during a comparison.
+## Run the comparison
+
+The test compares OpenAI-compatible models on the packaged Gold set using the
+production `RunEval` pipeline. Each extractor sees the same labeled Articles
+and scoring logic. All runs share one claim-support judge, which must stay
+fixed within a comparison.
 
 The test writes a summary and each model's complete Eval report to
 `build/reports/langchain4j-gold-set.md`. It does not persist Eval reports to the
@@ -17,16 +20,16 @@ Run it with the OpenCode Go credential injected from 1Password:
 op run --env-file=config/secrets.env -- ./gradlew liveTest --tests '*LangChain4jGoldSetModelComparisonTest'
 ```
 
-The extraction models are `deepseek-v4.1-flash` and `glm-5.3-flash`; the fixed
-claim-support judge is `minimax-m3`. The model names and report path are
-constants in the test. The judge is separate from the extraction candidates.
-The test requires `OPENCODE_API_KEY`. It calls the OpenCode Go Chat Completions
-route. Models that require the Responses API are outside this comparison.
+The test currently uses `deepseek-v4.1-flash` and `glm-5.3-flash` as extractors
+and `minimax-m3` as the fixed judge. The model names and report path are test
+constants. The test requires `OPENCODE_API_KEY` and calls the OpenCode Go Chat
+Completions route. Models that require the Responses API are outside this
+comparison.
 
-## Token rates
+## Cost assumptions
 
-The rates below are USD per million tokens, from the OpenCode Go model catalog
-(`GET /models`, checked 2026-11-11):
+These are USD per million tokens from the OpenCode Go model catalog
+(`GET /models`), checked 2026-11-11:
 
 | Model | Input | Output |
 | --- | ---: | ---: |
@@ -34,23 +37,19 @@ The rates below are USD per million tokens, from the OpenCode Go model catalog
 | `glm-5.3-flash` | $0.15 | $0.50 |
 | `minimax-m3` | $0.30 | $1.20 |
 
-The application config sets the DeepSeek rates for the configured production
-model and MiniMax rates for the separately configured production judge. The
-comparison test supplies each model's rates separately, including the judge.
-These estimates use standard input/output rates; they do not account
-for cached-input discounts or DeepSeek's time-based price multiplier.
+The application config uses the DeepSeek rates for the production extractor and
+the MiniMax rates for the production judge. The comparison test supplies rates
+for each extractor and the judge. Estimates use standard input/output rates;
+they exclude cached-input discounts and DeepSeek's time-based price multiplier.
 
-## Difference from `RunEval`
+## Interpretation and limits
 
-`RunEval` evaluates one configured extractor and saves one versioned Eval
-report for normal application use. This test is an experiment runner: it
-invokes `RunEval` once for each selected extraction model, shares a single
-judge model, and writes a side-by-side comparison without saving those reports
-to the normal Eval store. It deliberately reuses `RunEval` rather than
-implementing another scoring path.
+`RunEval` evaluates one configured extractor and saves a versioned Eval report.
+This test invokes `RunEval` once per extraction model, shares the judge, and
+writes a side-by-side comparison without saving reports to the normal Eval
+store. It uses the same scoring path as normal evaluation.
 
-The test establishes relative results on this fixed corpus and these selected
-models. It does not declare a universally better model. Gold-set item matching
-compares outputs with manual labels, while claim-support results depend on the
-fixed judge; use the included deterministic review samples when interpreting
-those scores. Model calls are live and may incur provider costs.
+Results compare only the selected models on this fixed corpus. Gold-set item
+matching compares outputs with manual labels; claim-support results depend on
+the shared judge. Use the deterministic review samples when interpreting those
+scores. Model calls are live and may incur provider costs.

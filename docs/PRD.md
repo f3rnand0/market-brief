@@ -1,5 +1,9 @@
 # PRD — Daily Global Market Summary
 
+This document defines product goals and output requirements. The
+[architecture guide](ARCHITECTURE.md) records implemented behavior and current
+limitations; consult it before describing the system as it runs today.
+
 ## 1. Problem & purpose
 
 Investors need a concise daily account of global investment markets for the
@@ -95,11 +99,15 @@ Ollama, OpenRouter, etc. are swappable. Extraction uses LangChain4j
 
 ## 10. Schedule and persistence
 
-- Runs every eligible weekday at about **09:00 Europe/Berlin** (CET/CEST aware)
-  through a short-lived GitHub Actions runner. The data
-  window is the **previous calendar day**.
-- Reports and evaluation results are stored as JSON files; no database is
-  required.
+- Generate one report per eligible weekday, using the **previous calendar
+  day** as its news window. Run on a short-lived GitHub Actions runner at about
+  **09:00 Europe/Berlin** (CET/CEST aware).
+- Publish report JSON and HTML to GitHub Pages and retain reports in a
+  30-calendar-day window anchored at the newest archived report date. Evaluation
+  results remain JSON files; no database is required.
+- A later scheduled run generates its own report date; it does not fill earlier
+  gaps automatically. Recover a missed date through a manual backfill while it
+  remains in the retained archive window.
 
 ## 11. Evaluation & improvement loop
 

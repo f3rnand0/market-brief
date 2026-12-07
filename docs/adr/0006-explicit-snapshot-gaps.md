@@ -1,20 +1,20 @@
-# Snapshot gaps are explicit and never rendered as market facts
+# Preserve missing snapshot values as explicit gaps
 
-Missing market data stays explicit so the report distinguishes an unknown value
-from a known absence of movement. A summary-index request can fail (provider
-outage, rate limit, schema change) while the pipeline continues. Rendering that
-gap as "No major index moves." would assert an unobserved market state (PRD
-§§1–2, ADR-0001).
+## Decision
 
-Decision: `Snapshot` carries the set of requested `Instrument`s that could not
-be resolved. Section assembly renders each missing summary index as
-`"<index>: data unavailable."`; "No major index moves." is reserved for a
-complete snapshot with no index quotes. The `missing` set is persisted and
-rendered so consumers can distinguish a gap from a complete snapshot. Eval does
-not score snapshot gaps; market-data adapters have separate fixture tests.
+`Snapshot` carries the requested `Instrument`s that could not be resolved. The
+report renders a missing summary index as `"<index>: data unavailable."` and
+uses "No major index moves." only when a complete snapshot has no index quotes.
+Persist and render the `missing` set. Evaluation does not score snapshot gaps;
+market-data adapters use separate fixture tests.
 
-Consequence: adapters that omit instruments must record them in `missing`;
-`CompositeMarketDataFetcher` does so. `Snapshot` construction rejects an
-instrument that is both missing and quoted. The `missing` constructor default
-(`emptySet()`) is reserved for callers that know the snapshot is complete; it
-cannot assert completeness on behalf of a producer.
+## Rationale and consequences
+
+A provider outage, rate limit, or schema change can leave an index unknown while
+the rest of the report is still useful. Rendering the gap as "No major index
+moves." would assert an unobserved market state (PRD §§1–2, ADR-0001).
+
+Adapters that omit instruments must record them in `missing`;
+`CompositeMarketDataFetcher` does so. `Snapshot` rejects an instrument that is
+both missing and quoted. The `missing` default (`emptySet()`) is for callers
+that know the snapshot is complete; `Snapshot` cannot infer producer coverage.
