@@ -78,20 +78,27 @@ _Avoid_: value, figure
 
 **Gold set**:
 The manually labeled ground truth used to score extraction. It contains
-expected NewsItems for each Article. Snapshot values are tested at the
-market-data adapter, not as LLM extraction output.
+expected NewsItems for each Article, with each claim marked `CORE` or
+`SECONDARY`. The [Gold annotation rubric](evaluation/gold-annotation-rubric.md)
+defines inclusion and priority. Snapshot values are tested at the market-data
+adapter, not as LLM extraction output.
+
+**Gold priority**:
+Annotation metadata that distinguishes central `CORE` claims from relevant but
+less central `SECONDARY` claims. It is not part of the production `NewsItem`.
 
 **Extraction usage**:
 Token counts and estimated cost for one LLM call, when token counts and
 configured rates are available. Extraction usage is recorded once per Article
-extraction call, regardless of how many NewsItems it returns; claim-support
+extraction call, regardless of how many NewsItems it returns; claim-quality
 judgment calls also contribute to Eval usage totals. The Eval report's
 per-NewsItem cost is the aggregate estimated cost divided by predicted
 NewsItems.
 
-**Claim support**:
-The judge result for whether a Source supports a NewsItem assertion: supported,
-unsupported, or indeterminate.
+**Claim quality judgment**:
+The judge's assessment of a predicted NewsItem's citation support, relevance
+to an investor-focused Report, and completeness of material qualifiers. Each
+dimension can be indeterminate.
 
 **Eval report**:
 A versioned record of extraction metrics, stored as JSON and Markdown.

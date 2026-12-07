@@ -22,9 +22,9 @@ op run --env-file=config/secrets.env -- ./gradlew liveTest --tests '*LangChain4j
 
 The test currently uses `deepseek-v4.1-flash` and `glm-5.3-flash` as extractors
 and `minimax-m3` as the fixed judge. The model names and report path are test
-constants. The test requires `OPENCODE_API_KEY` and calls the OpenCode Go Chat
-Completions route. Models that require the Responses API are outside this
-comparison.
+constants. The judge is separate from the extraction candidates. The test
+requires `OPENCODE_API_KEY` and calls the OpenCode Go Chat Completions route.
+Models that require the Responses API are outside this comparison.
 
 ## Cost assumptions
 
@@ -49,7 +49,24 @@ This test invokes `RunEval` once per extraction model, shares the judge, and
 writes a side-by-side comparison without saving reports to the normal Eval
 store. It uses the same scoring path as normal evaluation.
 
+The independent Gold annotation review is a separate opt-in test using
+`kimi-k3`; it checks every full Article against the
+[Gold annotation rubric](gold-annotation-rubric.md) before extraction
+comparisons and writes its findings to
+`build/reports/gold-2-independent-review.md`. Run it alone with:
+
+```bash
+./gradlew test -PgoldReviewOnly --tests 'com.marketbrief.adapters.llm.GoldSetIndependentReviewTest'
+```
+
+The OpenCode Go catalog did not include the requested `gpt-6.2-sol`, so the
+independent review used the available `kimi-k3` model. Its findings were
+adjudicated against the full Articles before the labels were advanced to
+`gold-2`. The review record is retained at
+`build/reports/gold-2-independent-review.md`.
+
 Results compare only the selected models on this fixed corpus. Gold-set item
-matching compares outputs with manual labels; claim-support results depend on
-the shared judge. Use the deterministic review samples when interpreting those
-scores. Model calls are live and may incur provider costs.
+matching compares outputs with reviewed labels, while support, relevance, and
+completeness results depend on the fixed judge; use the deterministic review
+samples when interpreting those scores. Model calls are live and may incur
+provider costs.

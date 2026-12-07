@@ -19,6 +19,12 @@ internal class EvalReportFormatter {
         appendLine(
             "Claim alignment uses one-to-one Article-level pairs with similar assertion or subject wording and no conflicting direction or metrics. These are review candidates, not confirmed matches.",
         )
+        appendLine(
+            "Priority-weighted recall counts each CORE Gold claim twice and each SECONDARY claim once. It uses candidate claim alignments as a coverage proxy.",
+        )
+        appendLine(
+            "Supported relevant precision and the unsupported, incomplete, and low-relevance rates are model-judge estimates over all predicted NewsItems; indeterminate judgments do not count as positive findings.",
+        )
         appendLine()
         appendLine("| Metric | Value |")
         appendLine("|---|---:|")
@@ -55,12 +61,15 @@ internal class EvalReportFormatter {
             appendLine("- $articleId: ${item.type} / ${item.subjects.joinToString { it.name }} — ${item.assertion}")
         }
         appendLine()
-        appendLine("## Citation review sample")
+        appendLine("## Claim-quality review sample")
         if (citationReview.isEmpty()) {
             appendLine("No predicted NewsItems to review.")
         } else {
             citationReview.forEach { sample ->
-                appendLine("- ${sample.articleId}: ${sample.support}")
+                appendLine(
+                    "- ${sample.articleId}: support=${sample.support}, relevance=${sample.relevance}, " +
+                        "completeness=${sample.completeness}",
+                )
                 appendLine("  - Quote presence: ${if (sample.quotesPresent) "present" else "missing"}")
                 appendLine("  - Headline: ${sample.headline}")
                 appendLine("  - Assertion: ${sample.assertion.replace("|", "\\|")}")

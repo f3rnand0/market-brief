@@ -58,14 +58,21 @@ application {
 
 tasks.test {
     useJUnitPlatform {
-        excludeTags("live")
+        if (providers.gradleProperty("goldReviewOnly").isPresent) {
+            includeTags("gold-review")
+        } else {
+            excludeTags("live", "gold-review")
+        }
+    }
+    testLogging {
+        showStandardStreams = providers.gradleProperty("goldReviewOnly").isPresent
     }
 }
 
 tasks.register<Test>("liveTest") {
     group = "verification"
     description = "Runs opt-in live tests against the configured LLM provider (needs credentials)."
-    testClassesDirs = sourceSets["test"].output.classesDirs
+    testClassesDirs = files(layout.buildDirectory.dir("classes/kotlin/test"))
     classpath = sourceSets["test"].runtimeClasspath
     useJUnitPlatform {
         includeTags("live")

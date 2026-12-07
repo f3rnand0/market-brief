@@ -111,14 +111,24 @@ Ollama, OpenRouter, etc. are swappable. Extraction uses LangChain4j
 
 ## 11. Evaluation & improvement loop
 
-- **Gold set**: manually labeled expected `NewsItem`s for packaged Articles.
+- **Gold set**: manually labeled expected `NewsItem`s for packaged Articles,
+  with each included claim marked `CORE` or `SECONDARY`. Inclusion and priority
+  follow the [Gold annotation rubric](evaluation/gold-annotation-rubric.md).
   Snapshot values are market-data adapter outputs, not LLM
   extraction results; verify them with recorded market-data fixtures instead of
   including them in the extraction eval.
 - Metrics:
   - **accuracy** — field-level precision/recall vs gold.
-  - **unsupported claims** — share of assertions whose cited source actually
-    supports them (LLM-as-judge + manual sample).
+  - **priority-weighted recall** — candidate coverage weighted 2:1 for core
+    versus secondary Gold claims.
+  - **supported relevant precision** — share of predicted claims judged both
+    supported by their citations and relevant to an investor-focused report.
+  - **unsupported claims** — share of assertions that add facts, overstate the
+    Article, or conflict with it (LLM-as-judge + manual sample).
+  - **incomplete claims** — share judged to omit material qualifiers, numbers,
+    time frames, attribution, direction, or uncertainty.
+  - **low-relevance output** — share of supported claims judged to add little
+    value to the intended report.
   - **missing values** — recall of expected-but-omitted items.
   - **cost** — estimated LLM spend per report and per `NewsItem`, based on
     reported token counts and configured token rates. Report cost as unavailable

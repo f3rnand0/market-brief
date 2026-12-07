@@ -80,15 +80,19 @@ class LangChain4jGoldSetModelComparisonTest {
             appendLine("Each model was evaluated with the production `RunEval` pipeline.")
             appendLine()
             appendLine(
-                "| Model | Precision | Recall | Field precision | Field recall | Missing values | " +
-                    "Supported claims | Unsupported claims | Est. cost (USD) |",
+                "| Model | Precision | Recall | Field precision | Field recall | Priority recall | " +
+                    "Supported relevant precision | Unsupported / incomplete / low relevance | " +
+                    "Missing values | Supported claims | Unsupported claims | Est. cost (USD) |",
             )
-            appendLine("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+            appendLine("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
             results.forEach { (model, report) ->
                 val metrics = report.metrics
                 appendLine(
                     "| $model | ${metrics["precision"]} | ${metrics["recall"]} | " +
                         "${metrics["accuracy.precision"]} | ${metrics["accuracy.recall"]} | " +
+                        "${metrics["priorityWeightedRecall"]} | ${metrics["supportedRelevantPrecision"]} | " +
+                        "${metrics["unsupportedOrContradictedClaimRate"]} / " +
+                        "${metrics["incompleteClaimRate"]} / ${metrics["lowRelevanceOutputRate"]} | " +
                         "${metrics["missingValues"]} | ${metrics["supportedClaims"]} | " +
                         "${metrics["unsupportedClaims"]} | ${metrics["cost.estimatedUsd"] ?: "unavailable"} |",
                 )
@@ -106,8 +110,10 @@ class LangChain4jGoldSetModelComparisonTest {
             appendLine()
             appendLine(
                 "Interpretation: this is a same-corpus model comparison, not a new scoring implementation. " +
-                    "The Gold-set metrics are exact/field comparisons to human labels; claim-support scores use the " +
-                    "shared judge model and should be reviewed using the generated Eval report samples.",
+                    "Exact and field scores compare against the reviewed Gold labels. " +
+                    "Priority-weighted coverage uses Gold priorities; support, relevance, and " +
+                    "completeness use the shared judge and should be " +
+                    "reviewed using the generated Eval report samples.",
             )
         }
 
