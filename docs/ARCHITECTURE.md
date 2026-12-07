@@ -254,18 +254,21 @@ schedule continues, so one provider outage does not silence the next scheduled
 report.
 
 GitHub Actions also runs `generate-report` as a short-lived batch process. It
-selects yesterday from the Europe/Berlin calendar, skips weekends and holidays
-observed in Munich, saves JSON, prunes reports older than the latest 30 dates,
-and renders `site/index.html` plus dated pages in `site/reports/`. The report
-`ReportCalendar` uses Jollyday's Germany calendar with the Bavaria and Munich
-hierarchy, which includes nationwide dates, Bavarian Corpus Christi and All
-Saints' Day, and Munich Assumption Day while excluding Augsburg's Peace
+restores the report JSON archive from the current GitHub Pages deployment,
+selects yesterday from the Europe/Berlin calendar, saves the new report, prunes
+reports older than the latest 30 calendar days, and renders
+`site/index.html` plus dated HTML and JSON files in `site/reports/`. A JSON
+manifest lists the retained dates so the next run can restore the archive. The
+workflow publishes the complete site as a Pages artifact and does not push
+report files to a Git branch. A manual run can set `report_date` to backfill a
+missing date within the retained archive window; an empty input uses yesterday.
+The report `ReportCalendar` uses Jollyday's Germany calendar with the Bavaria
+and Munich hierarchy, which includes nationwide dates, Bavarian Corpus Christi
+and All Saints' Day, and Munich Assumption Day while excluding Augsburg's Peace
 Festival. The workflow schedules both UTC equivalents of 08:50 Berlin time and
 selects the matching trigger from its cron expression and Berlin's UTC offset.
-This remains valid if GitHub starts the scheduled run late. It checks the report
-date before generation, and the report archive retains report dates in the
-latest 30 calendar days. This does not depend on the long-lived HTTP server or
-its in-process scheduler.
+This remains valid if GitHub starts the scheduled run late. This does not
+depend on the long-lived HTTP server or its in-process scheduler.
 
 ---
 
