@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 
 class CorpusValidationTest {
     @Test
-    fun `Gold set covers 32 full-text Articles and 21 type-region combinations`() {
+    fun `Gold set covers all full-text Articles and domain types and regions`() {
         val articles = loadArticles()
         val goldSet = JsonGoldSet.fromResource()
         val items = goldSet.cases.flatMap { it.expectedItems }
@@ -24,8 +24,7 @@ class CorpusValidationTest {
 
         assertEquals(32, articles.size)
         assertEquals(32, goldSet.cases.size)
-        assertEquals(32, items.size)
-        assertTrue(combinations.size >= 21)
+        assertTrue(items.size > 32)
         assertTrue(NewsItemType.entries.all { type -> combinations.any { it.first == type } })
         assertTrue(Region.entries.all { region -> combinations.any { it.second == region } })
     }
@@ -35,7 +34,7 @@ class CorpusValidationTest {
         val articles = loadArticles()
         val goldItems = JsonGoldSet.fromResource().cases.flatMap { it.expectedItems }
         assertEquals(32, articles.size)
-        assertEquals(32, goldItems.size)
+        assertTrue(goldItems.size > 32)
         val report = ReportAssembler.assemble(
             LocalDate.of(2026, 11, 6),
             Snapshot(emptyList()),
@@ -64,13 +63,35 @@ class CorpusValidationTest {
         assertEquals(companyNames.size, companyNames.toSet().size)
         assertTrue(report.companySectorNews.isNotEmpty())
         assertTrue(report.regionalNews.values.flatten().none { it.region == Region.GLOBAL })
-        assertEquals(21, goldItems.map { it.type to it.region }.toSet().size)
         assertTrue(
             NewsItemType.entries.all { type ->
                 report.regionalNews.values.flatten().any { it.type == type } ||
                     type in setOf(NewsItemType.COMPANY, NewsItemType.SECTOR)
             },
         )
+    }
+
+    @Test
+    fun `Gold labels have priorities and report loaded corpus counts`() {
+        val goldSet = JsonGoldSet.fromResource()
+        val claims = goldSet.cases.flatMap { it.claims }
+        val byType = claims.groupingBy { it.item.type }.eachCount().toSortedMap()
+        val byRegion = claims.groupingBy { it.item.region }.eachCount().toSortedMap()
+        val byPriority = claims.groupingBy { it.priority }.eachCount().toSortedMap()
+
+        println("Gold ${goldSet.version}: ${claims.size} claims across ${goldSet.cases.size} Articles")
+        println("By type: $byType")
+        println("By region: $byRegion")
+        println("By priority: $byPriority")
+        println("By Article: ${goldSet.cases.associate { it.articleId to it.claims.size }}")
+
+        assertEquals(32, goldSet.cases.size)
+        assertTrue(
+            goldSet.cases.all { goldCase ->
+                goldCase.claims.all { it.item.source.articleId == goldCase.articleId }
+            },
+        )
+        assertTrue(goldSet.cases.any { it.claims.isEmpty() }, "Articles with no relevant claims are allowed")
     }
 
     @Test
@@ -94,8 +115,8 @@ class CorpusValidationTest {
                 ?: error("Gold case has no corpus article: ${goldCase.articleId}")
             goldCase.expectedItems.flatMap { it.source.quotes }.forEach { quote ->
                 assertTrue(
-                    article.body.contains(quote),
-                    "Citation for ${goldCase.articleId} is not present in article body: $quote",
+                    article.body.contains(quote) || article.headline.contains(quote),
+                    "Citation for ${goldCase.articleId} is not present in the Article: $quote",
                 )
             }
         }

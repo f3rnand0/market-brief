@@ -27,3 +27,6 @@ fun item(
     metrics = emptyList(),
     source = Source(articleId = "a1", quotes = listOf("supporting quote")),
 )
+
+fun goldCase(articleId: String, items: List<NewsItem>, priority: GoldPriority = GoldPriority.CORE) =
+    GoldCase(articleId, items.map { GoldClaim(it, priority) })

@@ -1,5 +1,7 @@
 package com.marketbrief.adapters.llm
 
+import com.marketbrief.domain.ClaimCompleteness
+import com.marketbrief.domain.ClaimRelevance
 import com.marketbrief.domain.ClaimSupport
 import com.marketbrief.domain.ClaimSupportContext
 import com.marketbrief.domain.item
@@ -16,7 +18,9 @@ import kotlin.test.assertTrue
 class LangChain4jClaimSupportJudgeTest {
     @Test
     fun `evaluates cited quote support and returns token usage`() = runBlocking {
-        StubChatServer("""{"verdict":"UNSUPPORTED"}""").use { server ->
+        StubChatServer(
+            """{"verdict":"UNSUPPORTED","relevance":"RELEVANT","completeness":"INCOMPLETE"}""",
+        ).use { server ->
             val judge = judge(server)
 
             val result = judge.judge(
@@ -25,6 +29,8 @@ class LangChain4jClaimSupportJudgeTest {
             )
 
             assertEquals(ClaimSupport.UNSUPPORTED, result.support)
+            assertEquals(ClaimRelevance.RELEVANT, result.relevance)
+            assertEquals(ClaimCompleteness.INCOMPLETE, result.completeness)
             assertEquals(1, result.usage?.inputTokens)
             assertEquals(1, result.usage?.outputTokens)
             assertEquals("0.000001500000", result.usage?.estimatedCostUsd.toString())

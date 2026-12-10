@@ -2,6 +2,8 @@ package com.marketbrief.adapters.news
 
 import com.marketbrief.domain.Direction
 import com.marketbrief.domain.GoldCase
+import com.marketbrief.domain.GoldClaim
+import com.marketbrief.domain.GoldPriority
 import com.marketbrief.domain.GoldSet
 import com.marketbrief.domain.Metric
 import com.marketbrief.domain.NewsItem
@@ -46,16 +48,20 @@ private data class GoldItem(
     val cause: String? = null,
     val metrics: List<GoldMetric> = emptyList(),
     val quotes: List<String>,
+    val priority: String,
 ) {
-    fun toDomain(articleId: String) = NewsItem(
-        type = NewsItemType.valueOf(type),
-        region = Region.valueOf(region),
-        subjects = subjects.map(::Subject),
-        assertion = assertion,
-        direction = direction?.let(Direction::valueOf),
-        cause = cause,
-        metrics = metrics.map { Metric(it.value, it.unit) },
-        source = Source(articleId, quotes),
+    fun toDomain(articleId: String) = GoldClaim(
+        item = NewsItem(
+            type = NewsItemType.valueOf(type),
+            region = Region.valueOf(region),
+            subjects = subjects.map(::Subject),
+            assertion = assertion,
+            direction = direction?.let(Direction::valueOf),
+            cause = cause,
+            metrics = metrics.map { Metric(it.value, it.unit) },
+            source = Source(articleId, quotes),
+        ),
+        priority = GoldPriority.valueOf(priority),
     )
 }
 

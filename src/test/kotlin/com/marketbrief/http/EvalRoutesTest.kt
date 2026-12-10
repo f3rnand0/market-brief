@@ -22,6 +22,7 @@ import com.marketbrief.domain.ReportInstruments
 import com.marketbrief.domain.Snapshot
 import com.marketbrief.domain.Source
 import com.marketbrief.domain.Subject
+import com.marketbrief.domain.goldCase
 import com.marketbrief.fakes.DeterministicNewsItemExtractor
 import com.marketbrief.fakes.InMemoryEvalStore
 import com.marketbrief.fakes.InMemoryReportStore
@@ -48,7 +49,7 @@ import kotlin.test.assertTrue
 class EvalRoutesTest {
     private val article = ArticleFixture.article
     private val item = ArticleFixture.item
-    private val goldSet = GoldSet(listOf(GoldCase(article.id, listOf(item))))
+    private val goldSet = GoldSet(listOf(goldCase(article.id, listOf(item))))
     private val snapshot = Snapshot(
         quotes = listOf(InstrumentQuote(ReportInstruments.sp500, BigDecimal("100"), BigDecimal("1"), BigDecimal("1"))),
     )

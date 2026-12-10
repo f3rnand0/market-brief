@@ -44,7 +44,7 @@ class MarkdownEvalHistoryStore(
         appendLine("| Gold set | `${report.goldSetVersion}` |")
         appendLine("| Articles | ${articleRange(report.articleIds)} |")
         appendLine("| Extraction model | `$extractionModel` |")
-        appendLine("| Claim-support judge | `$claimSupportJudgeModel` |")
+        appendLine("| Claim-quality judge | `$claimSupportJudgeModel` |")
         appendLine("| Duration | About ${Duration.ofMillis(durationMillis).toMinutes()} minutes |")
         appendLine("| Estimated cost | ${report.metrics["cost.estimatedUsd"]?.toString() ?: "unavailable"} USD |")
         appendLine(
@@ -58,10 +58,12 @@ class MarkdownEvalHistoryStore(
             "| Extraction model | Predicted items | Expected items | Exact precision / recall | " +
                 "Normalized exact precision / recall | Field precision / recall | " +
                 "Candidate alignment precision / recall | Missing values / count | Quote presence | " +
+                "Priority recall / core / secondary | Supported relevant precision | " +
+                "Unsupported / incomplete / low-relevance rates | " +
                 "Supported / indeterminate / unsupported claims | Estimated cost (USD) |",
         )
         appendLine(
-            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         )
         appendLine(
             "| `$extractionModel` | ${metric(report, "predictedItems", 0)} | ${metric(report, "expectedItems", 0)} | " +
@@ -72,6 +74,11 @@ class MarkdownEvalHistoryStore(
                 "${metric(report, "claimAlignment.candidateRecall")} | " +
                 "${metric(report, "missingValues")} / ${metric(report, "missingCount", 0)} | " +
                 "${metric(report, "citationQuotePresence")} | " +
+                "${metric(report, "priorityWeightedRecall")} / ${metric(report, "coreRecall")} / " +
+                "${metric(report, "secondaryRecall")} | " +
+                "${metric(report, "supportedRelevantPrecision")} | " +
+                "${metric(report, "unsupportedOrContradictedClaimRate")} / " +
+                "${metric(report, "incompleteClaimRate")} / ${metric(report, "lowRelevanceOutputRate")} | " +
                 "${metric(report, "supportedClaims")} / ${metric(report, "indeterminateClaims")} / " +
                 "${metric(report, "unsupportedClaims")} | " +
                 "${report.metrics["cost.estimatedUsd"]?.toString() ?: "unavailable"} |",
@@ -122,6 +129,11 @@ class MarkdownEvalHistoryStore(
                 "Field-level precision/recall was ${metric(report, "accuracy.precision")} / " +
                 "${metric(report, "accuracy.recall")}."
         }
+        report.metrics["priorityWeightedRecall"]?.let {
+            sentences +=
+                "Priority-weighted recall was ${metric(report, "priorityWeightedRecall")}, with core/secondary " +
+                "recall of ${metric(report, "coreRecall")} / ${metric(report, "secondaryRecall")}."
+        }
         report.metrics["citationQuotePresence"]?.let {
             sentences += "Citation quotes were present for ${percent(it)} of predictions."
         }
@@ -132,6 +144,15 @@ class MarkdownEvalHistoryStore(
             sentences +=
                 "The judge marked ${percent(supported)} supported, ${percent(indeterminate)} indeterminate, " +
                 "and ${percent(unsupported)} unsupported."
+        }
+        report.metrics["supportedRelevantPrecision"]?.let {
+            sentences += "Supported relevant precision was ${metric(report, "supportedRelevantPrecision")}."
+        }
+        report.metrics["unsupportedOrContradictedClaimRate"]?.let {
+            sentences +=
+                "Unsupported or contradicted, incomplete, and low-relevance rates were " +
+                "${metric(report, "unsupportedOrContradictedClaimRate")}, " +
+                "${metric(report, "incompleteClaimRate")}, and ${metric(report, "lowRelevanceOutputRate")}."
         }
         val missingCount = report.metrics["missingCount"]
         if (missingCount != null) sentences += "The report recorded ${missingCount.toInt()} missing expected items."

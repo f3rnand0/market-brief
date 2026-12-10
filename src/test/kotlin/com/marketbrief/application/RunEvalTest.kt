@@ -1,6 +1,8 @@
 package com.marketbrief.application
 
 import com.marketbrief.domain.Article
+import com.marketbrief.domain.ClaimCompleteness
+import com.marketbrief.domain.ClaimRelevance
 import com.marketbrief.domain.ClaimSupport
 import com.marketbrief.domain.ClaimSupportContext
 import com.marketbrief.domain.ClaimSupportJudge
@@ -9,6 +11,8 @@ import com.marketbrief.domain.DayWindow
 import com.marketbrief.domain.Direction
 import com.marketbrief.domain.ExtractionUsage
 import com.marketbrief.domain.GoldCase
+import com.marketbrief.domain.GoldClaim
+import com.marketbrief.domain.GoldPriority
 import com.marketbrief.domain.GoldSet
 import com.marketbrief.domain.Metric
 import com.marketbrief.domain.NewsItem
@@ -19,6 +23,7 @@ import com.marketbrief.domain.NewsSource
 import com.marketbrief.domain.Region
 import com.marketbrief.domain.Source
 import com.marketbrief.domain.Subject
+import com.marketbrief.domain.goldCase
 import com.marketbrief.fakes.InMemoryEvalStore
 import kotlinx.coroutines.runBlocking
 import java.math.BigDecimal
@@ -34,13 +39,39 @@ import kotlin.test.assertTrue
 
 class RunEvalTest {
     @Test
+    fun `priority weighted recall gives core claims twice the weight of secondary claims`() = runBlocking {
+        val article = article()
+        val core = newsItem(article.id)
+        val secondary = core.copy(assertion = "A separate market development was reported.")
+        val report = runEval(
+            articles = listOf(article),
+            itemsByArticleId = mapOf(article.id to listOf(secondary)),
+            goldSet = GoldSet(
+                listOf(
+                    GoldCase(
+                        article.id,
+                        listOf(
+                            GoldClaim(core, GoldPriority.CORE),
+                            GoldClaim(secondary, GoldPriority.SECONDARY),
+                        ),
+                    ),
+                ),
+            ),
+        ).run(DayWindow(article.publishedAt))
+
+        assertEquals(0.0, report.metrics.getValue("coreRecall"))
+        assertEquals(1.0, report.metrics.getValue("secondaryRecall"))
+        assertEquals(1.0 / 3.0, report.metrics.getValue("priorityWeightedRecall"))
+    }
+
+    @Test
     fun `duplicate predictions do not match the same expected item more than once`() = runBlocking {
         val article = article()
         val expectedItem = newsItem(article.id)
         val report = runEval(
             articles = listOf(article),
             itemsByArticleId = mapOf(article.id to listOf(expectedItem, expectedItem)),
-            goldSet = GoldSet(listOf(GoldCase(article.id, listOf(expectedItem)))),
+            goldSet = GoldSet(listOf(goldCase(article.id, listOf(expectedItem)))),
         ).run(DayWindow(article.publishedAt))
 
         assertEquals(0.5, report.metrics.getValue("precision"))
@@ -68,7 +99,7 @@ class RunEvalTest {
         val report = runEval(
             articles = listOf(article),
             itemsByArticleId = mapOf(article.id to listOf(firstPrediction, secondPrediction)),
-            goldSet = GoldSet(listOf(GoldCase(article.id, listOf(firstExpected, secondExpected)))),
+            goldSet = GoldSet(listOf(goldCase(article.id, listOf(firstExpected, secondExpected)))),
         ).run(DayWindow(article.publishedAt))
 
         assertEquals(5.0 / 7.0, report.metrics.getValue("accuracy.precision"))
@@ -83,7 +114,7 @@ class RunEvalTest {
         val report = runEval(
             articles = listOf(article),
             itemsByArticleId = mapOf(article.id to listOf(prediction)),
-            goldSet = GoldSet(listOf(GoldCase(article.id, listOf(expected))), version = "test-v1"),
+            goldSet = GoldSet(listOf(goldCase(article.id, listOf(expected))), version = "test-v1"),
         ).run(DayWindow(article.publishedAt))
 
         assertEquals(0.0, report.metrics.getValue("precision"))
@@ -102,7 +133,7 @@ class RunEvalTest {
         val report = runEval(
             articles = listOf(article),
             itemsByArticleId = emptyMap(),
-            goldSet = GoldSet(listOf(GoldCase(article.id, listOf(expectedItem)))),
+            goldSet = GoldSet(listOf(goldCase(article.id, listOf(expectedItem)))),
         ).run(DayWindow(article.publishedAt))
 
         assertEquals(0.0, report.metrics.getValue("precision"))
@@ -124,7 +155,7 @@ class RunEvalTest {
             articles = listOf(first, second),
             itemsByArticleId = mapOf(first.id to listOf(firstItem), second.id to listOf(secondItem)),
             goldSet = GoldSet(
-                listOf(GoldCase(first.id, listOf(firstItem)), GoldCase(second.id, listOf(secondItem))),
+                listOf(goldCase(first.id, listOf(firstItem)), goldCase(second.id, listOf(secondItem))),
             ),
             usageByArticleId = mapOf(
                 first.id to ExtractionUsage(1_000, 500, BigDecimal("0.001")),
@@ -149,14 +180,16 @@ class RunEvalTest {
         val report = runEval(
             articles = listOf(article),
             itemsByArticleId = mapOf(article.id to listOf(item)),
-            goldSet = GoldSet(listOf(GoldCase(article.id, listOf(item)))),
+            goldSet = GoldSet(listOf(goldCase(article.id, listOf(item)))),
             claimSupportJudge = FixedClaimSupportJudge(ClaimSupport.UNSUPPORTED),
         ).run(DayWindow(article.publishedAt))
 
         assertEquals(1.0, report.metrics.getValue("citationQuotePresence"))
         assertEquals(1.0, report.metrics.getValue("unsupportedClaims"))
         assertEquals(0.0, report.metrics.getValue("supportedClaims"))
-        assertTrue(report.markdown.contains("Citation review sample"))
+        assertEquals(1.0, report.metrics.getValue("unsupportedOrContradictedClaimRate"))
+        assertEquals(0.0, report.metrics.getValue("supportedRelevantPrecision"))
+        assertTrue(report.markdown.contains("Claim-quality review sample"))
         assertTrue(report.markdown.contains("UNSUPPORTED"))
         assertTrue(report.markdown.contains(item.source.quotes.single()))
     }
@@ -170,7 +203,7 @@ class RunEvalTest {
         val report = runEval(
             articles = listOf(article),
             itemsByArticleId = mapOf(article.id to listOf(invalidItem)),
-            goldSet = GoldSet(listOf(GoldCase(article.id, listOf(newsItem(article.id))))),
+            goldSet = GoldSet(listOf(goldCase(article.id, listOf(newsItem(article.id))))),
             claimSupportJudge = FailingClaimSupportJudge,
         ).run(DayWindow(article.publishedAt))
 
@@ -185,7 +218,7 @@ class RunEvalTest {
         val runner = runEval(
             articles = emptyList(),
             itemsByArticleId = emptyMap(),
-            goldSet = GoldSet(listOf(GoldCase(article.id, listOf(expectedItem)))),
+            goldSet = GoldSet(listOf(goldCase(article.id, listOf(expectedItem)))),
         )
 
         val failure = assertFailsWith<IllegalStateException> { runner.run(DayWindow(article.publishedAt)) }
@@ -203,8 +236,8 @@ class RunEvalTest {
             itemsByArticleId = mapOf(presentArticle.id to listOf(presentItem)),
             goldSet = GoldSet(
                 listOf(
-                    GoldCase(presentArticle.id, listOf(presentItem)),
-                    GoldCase(missingArticle.id, listOf(newsItem(missingArticle.id))),
+                    goldCase(presentArticle.id, listOf(presentItem)),
+                    goldCase(missingArticle.id, listOf(newsItem(missingArticle.id))),
                 ),
             ),
         )
@@ -266,9 +299,11 @@ class RunEvalTest {
     private class FixedClaimSupportJudge(
         private val support: ClaimSupport,
         private val usage: ExtractionUsage? = null,
+        private val relevance: ClaimRelevance = ClaimRelevance.RELEVANT,
+        private val completeness: ClaimCompleteness = ClaimCompleteness.COMPLETE,
     ) : ClaimSupportJudge {
         override suspend fun judge(item: NewsItem, context: ClaimSupportContext): ClaimSupportJudgment =
-            ClaimSupportJudgment(support, usage)
+            ClaimSupportJudgment(support, usage, relevance, completeness)
     }
 
     private object FailingClaimSupportJudge : ClaimSupportJudge {

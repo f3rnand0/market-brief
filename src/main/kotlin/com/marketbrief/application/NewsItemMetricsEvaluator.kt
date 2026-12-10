@@ -1,6 +1,8 @@
 package com.marketbrief.application
 
 import com.marketbrief.domain.Article
+import com.marketbrief.domain.GoldClaim
+import com.marketbrief.domain.GoldPriority
 import com.marketbrief.domain.GoldSet
 import com.marketbrief.domain.NewsItem
 import com.marketbrief.domain.NewsItemExtraction
@@ -8,7 +10,8 @@ import com.marketbrief.domain.NewsItemExtraction
 internal class NewsItemMetricsEvaluator {
     fun evaluate(results: List<Pair<Article, NewsItemExtraction>>, goldSet: GoldSet): ItemMetrics {
         val predicted = results.flatMap { it.second.items }
-        val expected = results.flatMap { goldSet.expectedFor(it.first.id) }
+        val expectedClaims = results.flatMap { goldSet.claimsFor(it.first.id) }
+        val expected = expectedClaims.map(GoldClaim::item)
         val exactMatches = results.sumOf { (article, extraction) ->
             countOneToOneExactMatches(extraction.items, goldSet.expectedFor(article.id))
         }
@@ -20,9 +23,15 @@ internal class NewsItemMetricsEvaluator {
         }
         val missing = (expected.size - exactMatches).coerceAtLeast(0)
         val articleAlignments = results.map { (article, extraction) ->
-            alignArticle(article.id, extraction.items, goldSet.expectedFor(article.id))
+            alignArticle(article.id, extraction.items, goldSet.claimsFor(article.id))
         }
         val claimAlignments = articleAlignments.flatMap { it.candidates }
+        val coreClaims = expectedClaims.count { it.priority == GoldPriority.CORE }
+        val coreMatches = claimAlignments.count { it.priority == GoldPriority.CORE }
+        val secondaryClaims = expected.size - coreClaims
+        val secondaryMatches = claimAlignments.count { it.priority == GoldPriority.SECONDARY }
+        val weightedExpected = coreClaims * CORE_WEIGHT + secondaryClaims * SECONDARY_WEIGHT
+        val weightedCaptured = coreMatches * CORE_WEIGHT + secondaryMatches * SECONDARY_WEIGHT
         return ItemMetrics(
             metrics = mapOf(
                 "accuracy.precision" to ratio(fieldMatches, predicted.size * FIELD_COUNT),
@@ -33,6 +42,9 @@ internal class NewsItemMetricsEvaluator {
                 "normalizedExact.recall" to ratio(normalizedExactMatches, expected.size),
                 "claimAlignment.candidatePrecision" to ratio(claimAlignments.size, predicted.size),
                 "claimAlignment.candidateRecall" to ratio(claimAlignments.size, expected.size),
+                "priorityWeightedRecall" to ratio(weightedCaptured, weightedExpected),
+                "coreRecall" to ratio(coreMatches, coreClaims),
+                "secondaryRecall" to ratio(secondaryMatches, secondaryClaims),
                 "missingValues" to ratio(missing, expected.size),
                 "predictedItems" to predicted.size.toDouble(),
                 "expectedItems" to expected.size.toDouble(),
@@ -64,12 +76,16 @@ internal class NewsItemMetricsEvaluator {
             direction == other.direction && cause.normalizedOptional() == other.cause.normalizedOptional() &&
             metrics.toSet() == other.metrics.toSet() && assertion.normalized() == other.assertion.normalized()
 
-    private fun alignArticle(articleId: String, predicted: List<NewsItem>, expected: List<NewsItem>): ArticleAlignment {
+    private fun alignArticle(
+        articleId: String,
+        predicted: List<NewsItem>,
+        expected: List<GoldClaim>,
+    ): ArticleAlignment {
         if (predicted.isEmpty() || expected.isEmpty()) {
             return ArticleAlignment(
                 emptyList(),
                 predicted.map { articleId to it },
-                expected.map { articleId to it },
+                expected.map { articleId to it.item },
             )
         }
         val scores = Array(predicted.size) { predictedIndex ->
@@ -78,7 +94,7 @@ internal class NewsItemMetricsEvaluator {
                     0
                 } else {
                     val prediction = predicted[predictedIndex]
-                    val gold = expected[expectedIndex]
+                    val gold = expected[expectedIndex].item
                     val assertionSimilarity = tokenSimilarity(prediction.assertion, gold.assertion)
                     val subjectSimilarity = tokenSimilarity(
                         prediction.subjects.joinToString(" ") { it.name },
@@ -107,16 +123,17 @@ internal class NewsItemMetricsEvaluator {
                 ClaimAlignmentCandidate(
                     articleId,
                     prediction,
-                    gold,
-                    tokenSimilarity(prediction.assertion, gold.assertion),
-                    differingFields(prediction, gold),
+                    gold.item,
+                    gold.priority,
+                    tokenSimilarity(prediction.assertion, gold.item.assertion),
+                    differingFields(prediction, gold.item),
                 )
             }
         }
         return ArticleAlignment(
             candidates,
             predicted.filterIndexed { index, _ -> index !in matchedPredictions }.map { articleId to it },
-            expected.filterIndexed { index, _ -> index !in matchedExpected }.map { articleId to it },
+            expected.filterIndexed { index, _ -> index !in matchedExpected }.map { articleId to it.item },
         )
     }
 
@@ -284,6 +301,8 @@ internal class NewsItemMetricsEvaluator {
         const val MIN_ASSERTION_SIMILARITY = 0.45
         const val MIN_SUBJECT_ASSERTION_SIMILARITY = 0.25
         const val MIN_SUBJECT_SIMILARITY = 0.6
+        const val CORE_WEIGHT = 2
+        const val SECONDARY_WEIGHT = 1
         val WHITESPACE = Regex("\\s+")
     }
 }
@@ -298,6 +317,7 @@ internal data class ClaimAlignmentCandidate(
     val articleId: String,
     val prediction: NewsItem,
     val expected: NewsItem,
+    val priority: GoldPriority,
     val assertionSimilarity: Double,
     val differingFields: List<String>,
 )

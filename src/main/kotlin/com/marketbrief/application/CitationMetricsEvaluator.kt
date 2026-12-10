@@ -1,6 +1,8 @@
 package com.marketbrief.application
 
 import com.marketbrief.domain.Article
+import com.marketbrief.domain.ClaimCompleteness
+import com.marketbrief.domain.ClaimRelevance
 import com.marketbrief.domain.ClaimSupport
 import com.marketbrief.domain.ClaimSupportContext
 import com.marketbrief.domain.ClaimSupportJudge
@@ -14,6 +16,9 @@ internal class CitationMetricsEvaluator(private val claimSupportJudge: ClaimSupp
         var unsupported = 0
         var supported = 0
         var indeterminate = 0
+        var supportedRelevant = 0
+        var incomplete = 0
+        var lowRelevance = 0
         val judgeUsages = mutableListOf<ExtractionUsage?>()
         val reviewSamples = mutableListOf<CitationReviewSample>()
         val totalItems = results.sumOf { it.second.items.size }
@@ -33,6 +38,8 @@ internal class CitationMetricsEvaluator(private val claimSupportJudge: ClaimSupp
                         article.headline,
                         relevantContext(article, item.source.quotes),
                         false,
+                        ClaimRelevance.INDETERMINATE,
+                        ClaimCompleteness.INDETERMINATE,
                     )
                 } else {
                     quotePresent++
@@ -59,7 +66,19 @@ internal class CitationMetricsEvaluator(private val claimSupportJudge: ClaimSupp
                         article.headline,
                         relevantContext(article, item.source.quotes),
                         true,
+                        judgment.relevance,
+                        judgment.completeness,
                     )
+                    if (judgment.support == ClaimSupport.SUPPORTED && judgment.relevance == ClaimRelevance.RELEVANT) {
+                        supportedRelevant++
+                    }
+                    if (judgment.completeness == ClaimCompleteness.INCOMPLETE) incomplete++
+                    if (
+                        judgment.support == ClaimSupport.SUPPORTED &&
+                        judgment.relevance == ClaimRelevance.LOW_RELEVANCE
+                    ) {
+                        lowRelevance++
+                    }
                     when (judgment.support) {
                         ClaimSupport.SUPPORTED -> supported++
                         ClaimSupport.UNSUPPORTED -> unsupported++
@@ -75,13 +94,20 @@ internal class CitationMetricsEvaluator(private val claimSupportJudge: ClaimSupp
             sample.quotes.any { quote ->
                 results.first { it.first.id == sample.articleId }.first.containsQuote(quote).not()
             }
-        }.sortedWith(compareBy({ it.articleId }, { it.assertion })).take(MANUAL_REVIEW_PER_OUTCOME)
+        }.sortedWith(compareBy({ it.articleId }, { it.assertion })).take(MANUAL_REVIEW_PER_OUTCOME) +
+            reviewSamples.filter {
+                it.relevance == ClaimRelevance.LOW_RELEVANCE || it.completeness == ClaimCompleteness.INCOMPLETE
+            }.sortedWith(compareBy({ it.articleId }, { it.assertion })).take(MANUAL_REVIEW_PER_OUTCOME)
         return CitationMetrics(
             metrics = mapOf(
                 "citationQuotePresence" to ratio(quotePresent, results.sumOf { it.second.items.size }),
                 "unsupportedClaims" to ratio(unsupported, results.sumOf { it.second.items.size }),
                 "supportedClaims" to ratio(supported, results.sumOf { it.second.items.size }),
                 "indeterminateClaims" to ratio(indeterminate, results.sumOf { it.second.items.size }),
+                "supportedRelevantPrecision" to ratio(supportedRelevant, totalItems),
+                "unsupportedOrContradictedClaimRate" to ratio(unsupported, totalItems),
+                "incompleteClaimRate" to ratio(incomplete, totalItems),
+                "lowRelevanceOutputRate" to ratio(lowRelevance, totalItems),
                 "unsupportedCount" to unsupported.toDouble(),
             ),
             judgeUsages = judgeUsages,
@@ -132,4 +158,6 @@ internal data class CitationReviewSample(
     val headline: String = "",
     val context: String = "",
     val quotesPresent: Boolean = true,
+    val relevance: ClaimRelevance = ClaimRelevance.INDETERMINATE,
+    val completeness: ClaimCompleteness = ClaimCompleteness.INDETERMINATE,
 )

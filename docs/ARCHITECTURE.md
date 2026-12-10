@@ -177,7 +177,7 @@ interface NewsItemExtractor {              // the LLM seam (LangChain4j)
     suspend fun extract(article: Article): NewsItemExtraction
 }
 
-interface ClaimSupportJudge {                // citation-support evaluation
+interface ClaimSupportJudge {                // claim-quality evaluation
     suspend fun judge(item: NewsItem, context: ClaimSupportContext): ClaimSupportJudgment
 }
 
@@ -211,7 +211,7 @@ listed separately from production wiring:
 
 The LangChain4j adapter implements `NewsItemExtractor`; the completed
 structured-output model comparison is documented in
-[the Gold-set model comparison](langchain4j-gold-set-model-comparison.md).
+[the Gold-set model comparison](evaluation/langchain4j-model-comparison.md).
 
 ---
 
@@ -319,12 +319,12 @@ Concrete adapters implementing the domain ports.
   Its async chat call suspends without blocking a thread. Provider and transport
   failures propagate; empty or malformed content yields no items for that
   Article.
-- **`LangChain4jClaimSupportJudge`** — checks whether the exact `Source` quote
-  spans support a `NewsItem` assertion, with headline and relevant surrounding
-  Article text as context. It uses the configured OpenAI-compatible
-  model and returns `SUPPORTED`, `UNSUPPORTED`, or `INDETERMINATE`. Missing quote
-  spans are caught independently before calling the judge. The eval Markdown
-  report includes a deterministic sample for manual review.
+- **`LangChain4jClaimSupportJudge`** — evaluates whether the exact `Source`
+  quote spans support a `NewsItem` assertion, whether it is relevant to an
+  investor-focused Report, and whether it preserves material qualifiers. It
+  uses the configured OpenAI-compatible model. Missing quote spans are caught
+  independently before calling the judge. The eval Markdown report includes a
+  deterministic sample for manual review.
 - **`JsonReportStore` / `JsonEvalStore`** — persist reports and eval results
   as JSON snapshots to disk (no DB in v1). The report store writes the shared
   wire representation (see §5), so the persisted file and the HTTP response are
@@ -360,8 +360,10 @@ report returns `404` with a JSON error.
 
 ## 6. Evaluation pipeline
 
-The current Gold set has expected `NewsItem`s for 32 packaged Articles. Its
-version identifier is read from
+The Gold set has expected `NewsItem`s for 32 packaged Articles. Each Gold-only
+annotation carries a `CORE` or `SECONDARY` priority; production `NewsItem`s do
+not. Inclusion and priority follow the
+[annotation rubric](evaluation/gold-annotation-rubric.md). Its version identifier is read from
 [`src/main/resources/gold/version.txt`](../src/main/resources/gold/version.txt)
 and included with the Article IDs in every Eval report. Advance that identifier
 when Gold labels or Article membership changes so reports identify the exact
@@ -370,20 +372,24 @@ reference set they scored.
 Snapshot values are tested separately with recorded market-data fixtures; they
 are not inputs to `RunEval`. `RunEval` reports the Gold version and Article IDs
 alongside exact item precision/recall, normalized exact precision/recall,
-candidate claim-alignment precision/recall, field-level precision/recall,
-citation quote presence, semantic citation support, unaligned item details,
-token usage, and estimated cost. Exact matches require every claim field to
+candidate claim-alignment precision/recall, priority-weighted recall, core and
+secondary recall, field-level precision/recall, citation quote presence,
+semantic citation support, supported relevant precision,
+unsupported-or-contradicted rate, incomplete-claim rate, low-relevance output
+rate, unaligned item details, token usage, and estimated cost. Exact matches require every claim field to
 match. Candidate alignment pairs one predicted item with one Gold item from the
 same Article when assertion or subject wording is similar and direction or
 metrics do not conflict. These candidates are not confirmed correct claims;
 the report lists differing fields for review. Field-level matches use a
 maximum-weight one-to-one assignment among pairs with at least one shared
-subject. A zero denominator produces `0.0`, not a perfect score.
+subject. Priority-weighted recall counts each CORE Gold claim twice and each
+SECONDARY claim once; candidate alignments are a coverage proxy. A zero
+denominator produces `0.0`, not a perfect score.
 
 `RunEval` checks every `Source` quote for literal presence in the Article's
 headline or body. It marks missing quotes as unsupported without asking the
-judge. For present quotes, `LangChain4jClaimSupportJudge` returns a support
-verdict; an unreadable verdict is indeterminate. The Markdown report includes a
+judge. For present quotes, `LangChain4jClaimSupportJudge` returns support,
+relevance, and completeness judgments; unreadable fields are indeterminate. The Markdown report includes a
 deterministic sample across judge outcomes and missing-quote cases, with the
 assertion, quotes, headline, and surrounding text. Quote presence is a literal
 match and does not establish support. Model verdicts are estimates, not proof
@@ -393,8 +399,8 @@ and API key, so model identity is separated but provider independence is not.
 
 
 `NewsItemMetricsEvaluator` owns exact and field-level matching,
-`CitationMetricsEvaluator` owns quote checks and semantic support scoring, and
-`EvalReportFormatter` renders the metrics and citation review samples. `RunEval`
+`CitationMetricsEvaluator` owns quote checks and claim-quality scoring, and
+`EvalReportFormatter` renders the metrics and quality review samples. `RunEval`
 coordinates these collaborators and persists the report.
 
 Input and output token rates in `config/application.yml` produce estimated cost
