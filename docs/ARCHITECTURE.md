@@ -267,9 +267,14 @@ complete site as a Pages artifact; it does not push report files to a Git
 branch. The workflow runs independently of the long-lived server and its
 scheduler.
 
-The workflow schedules both UTC equivalents of 08:50 Berlin time and accepts
-only the cron matching Berlin's current UTC offset. This makes the selected run
-stable across CET/CEST changes and delayed Actions starts.
+Scheduled runs are dispatched by a Cloudflare Worker in
+[`infrastructure/cloudflare/report-scheduler/`](../infrastructure/cloudflare/report-scheduler/README.md).
+The Worker uses two UTC cron triggers, because Cloudflare cron schedules are UTC
+only, and dispatches `report.yml` on `main` with a blank `report_date` only when
+the trigger reads 08:50 in Europe/Berlin. It authenticates with a GitHub App
+limited to `actions: write` on this repository. The workflow itself has no
+`schedule` trigger. The application's `ReportCalendar` skips weekends and Munich
+holidays for dispatched runs.
 
 A scheduled run checks whether its selected report date already exists and
 skips it when present. It does not search for or generate older missing dates.

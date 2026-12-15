@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "market-brief-report-scheduler",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": false,
+  // Cron schedules are UTC. These match 08:50 Europe/Berlin under CEST (UTC+2) and CET (UTC+1).
+  // src/index.ts dispatches only the trigger whose scheduled time is 08:50 in Berlin.
+  "triggers": {
+    "crons": ["50 6 * * 1-5", "50 7 * * 1-5"],
+  },
+  "vars": {
+    "GITHUB_OWNER": "f3rnand0",
+    "GITHUB_REPO": "market-brief",
+    "GITHUB_WORKFLOW_FILE": "report.yml",
+    "GITHUB_REF": "main",
+    // Set to the GitHub App ID and the installation ID for f3rnand0/market-brief.
+    "GITHUB_APP_ID": "6215143",
+    "GITHUB_APP_INSTALLATION_ID": "192891160",
+  },
+}

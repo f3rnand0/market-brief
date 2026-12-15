@@ -67,6 +67,11 @@ as **GitHub Actions** and add the `OPENCODE_API_KEY` Actions secret before
 scheduled runs. The [architecture guide](docs/ARCHITECTURE.md#3-application-layer-application)
 describes the scheduler, archive, and recovery behavior.
 
+A Cloudflare Worker in
+[`infrastructure/cloudflare/report-scheduler/`](infrastructure/cloudflare/report-scheduler/README.md)
+dispatches **Generate Report** at 08:50 Europe/Berlin. It needs a GitHub App and
+a Worker secret; its README covers setup, verification, and manual runs.
+
 See [section 2.4](docs/ARCHITECTURE.md#24-section-assembly-rules) for report
 selection and [section 4](docs/ARCHITECTURE.md#4-adapters-layer-adapters) for
 source-failure behavior.
