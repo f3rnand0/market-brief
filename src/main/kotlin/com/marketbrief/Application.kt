@@ -64,12 +64,19 @@ private suspend fun generateAndPublish() {
         return
     }
     val reportDate = reportDateOverride ?: today.minusDays(1)
+    val reportsDir = Path.of(ApplicationConfigLoader.load().storage.reportsDir)
+    val reports = JsonReportStore(reportsDir)
     val httpClient = HttpClient(CIO)
     try {
-        val report = CompositionRoot.generateDailyReport(httpClient = httpClient).generate(reportDate)
-        val reportsDir = Path.of(ApplicationConfigLoader.load().storage.reportsDir)
+        val existing = reports.load(reportDate)
+        val report = existing
+            ?: CompositionRoot.generateDailyReport(httpClient = httpClient).generate(reportDate)
         StaticReportSite(reportsDir).publish()
-        println("Generated and published report for ${report.date}")
+        if (existing != null) {
+            println("Report $reportDate already exists; published without generating")
+        } else {
+            println("Generated and published report for ${report.date}")
+        }
     } finally {
         httpClient.close()
     }
