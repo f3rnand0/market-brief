@@ -7,6 +7,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -227,11 +228,16 @@ private class PublisherArticleTextFetcher(private val client: HttpClient) {
         if (uri.host.equals("news.google.com", ignoreCase = true)) return null
         if (!uri.hasPublicAddress()) return null
 
-        val response = withTimeout(ARTICLE_REQUEST_TIMEOUT_MILLIS) {
-            redirectDisabledClient.get(entry.url) {
-                headers.append("User-Agent", USER_AGENT)
-                headers.append("Accept", "text/html,application/xhtml+xml")
+        val response = try {
+            withTimeout(ARTICLE_REQUEST_TIMEOUT_MILLIS) {
+                redirectDisabledClient.get(entry.url) {
+                    headers.append("User-Agent", USER_AGENT)
+                    headers.append("Accept", "text/html,application/xhtml+xml")
+                }
             }
+        } catch (e: TimeoutCancellationException) {
+            log.warn("Timed out fetching publisher article {}", entry.url, e)
+            return null
         }
         if (response.status.value !in 200..299) return null
 
@@ -313,5 +319,6 @@ private class PublisherArticleTextFetcher(private val client: HttpClient) {
             "article",
             "main",
         )
+        val log = LoggerFactory.getLogger(PublisherArticleTextFetcher::class.java)
     }
 }
