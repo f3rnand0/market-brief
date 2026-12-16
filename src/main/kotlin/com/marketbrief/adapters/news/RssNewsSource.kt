@@ -7,11 +7,13 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.jsoup.Jsoup
 import org.slf4j.LoggerFactory
@@ -243,22 +245,22 @@ private class PublisherArticleTextFetcher(private val client: HttpClient, privat
         val uri = URI(entry.url)
         if (uri.scheme !in setOf("http", "https") || uri.host.isNullOrBlank()) return null
         if (uri.host.equals("news.google.com", ignoreCase = true)) return null
-        if (!uri.hasPublicAddress()) return null
-
-        val response = try {
+        val html = try {
             withTimeout(requestTimeout) {
-                redirectDisabledClient.get(entry.url) {
+                if (!withContext(Dispatchers.IO) { uri.hasPublicAddress() }) return@withTimeout null
+                val response = redirectDisabledClient.get(entry.url) {
                     headers.append("User-Agent", USER_AGENT)
                     headers.append("Accept", "text/html,application/xhtml+xml")
                 }
+                if (response.status.value !in 200..299) return@withTimeout null
+                response.bodyAsText()
             }
         } catch (e: TimeoutCancellationException) {
             if (!currentCoroutineContext().isActive) throw e
             throw PublisherArticleTimeoutException(entry.url)
-        }
-        if (response.status.value !in 200..299) return null
+        } ?: return null
 
-        val document = Jsoup.parse(response.bodyAsText(), entry.url)
+        val document = Jsoup.parse(html, entry.url)
         document.select("script,style,noscript,nav,footer,aside,form,button").remove()
         val articleBody = ARTICLE_BODY_SELECTORS.firstNotNullOfOrNull { selector ->
             document.selectFirst(selector)?.let(::bodyText)?.takeIf(::hasArticleLength)

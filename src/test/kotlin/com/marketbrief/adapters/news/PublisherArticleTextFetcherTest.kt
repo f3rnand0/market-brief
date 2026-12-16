@@ -10,6 +10,7 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import io.ktor.utils.io.ByteChannel
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import kotlin.test.Test
@@ -183,6 +184,38 @@ class PublisherArticleTextFetcherTest {
                     delay(10.seconds)
                     respond("", HttpStatusCode.NotFound)
                 }
+
+                "/article" -> respond(
+                    "<html><main><article>${paragraphs(articleText)}</article></main></html>",
+                    headers = headersOf(HttpHeaders.ContentType, "text/html"),
+                )
+
+                else -> respond("", HttpStatusCode.NotFound)
+            }
+        }
+
+        val articles = RssNewsSource(
+            client,
+            listOf("https://feed.example/feed"),
+            articleRequestTimeout = 100.milliseconds,
+        ).fetch(DayWindow(LocalDate.of(2026, 11, 3)))
+
+        assertEquals(1, articles.size)
+        assertTrue(articles.single().body.contains("new market development"))
+    }
+
+    @Test
+    fun `skips a publisher article whose body stalls after the headers arrive`() {
+        val articleText = List(12) { "The publisher reported a new market development with details for investors." }
+            .joinToString(" ")
+        val client = mockClient { request ->
+            when (request.url.encodedPath) {
+                "/feed" -> respond(rss("https://93.184.216.34/stalled", "https://93.184.216.34/article"))
+
+                "/stalled" -> respond(
+                    content = ByteChannel(),
+                    headers = headersOf(HttpHeaders.ContentType, "text/html"),
+                )
 
                 "/article" -> respond(
                     "<html><main><article>${paragraphs(articleText)}</article></main></html>",
