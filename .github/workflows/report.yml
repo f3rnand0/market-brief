@@ -144,6 +144,9 @@ jobs:
         with:
           name: github-pages-${{ github.run_attempt }}
           path: site
+      - name: Wait for Pages artifact to become visible
+        if: steps.generate.outputs.generated == 'true'
+        run: sleep 60
       - name: Deploy to GitHub Pages
         id: deployment
         if: steps.generate.outputs.generated == 'true'
