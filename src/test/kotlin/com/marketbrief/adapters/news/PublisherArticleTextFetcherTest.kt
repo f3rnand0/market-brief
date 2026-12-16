@@ -10,11 +10,14 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 class PublisherArticleTextFetcherTest {
     @Test
@@ -168,6 +171,60 @@ class PublisherArticleTextFetcherTest {
         }
     }
 
+    @Test
+    fun `skips a publisher article that exceeds the request timeout`() {
+        val articleText = List(12) { "The publisher reported a new market development with details for investors." }
+            .joinToString(" ")
+        val client = mockClient { request ->
+            when (request.url.encodedPath) {
+                "/feed" -> respond(rss("https://93.184.216.34/slow", "https://93.184.216.34/article"))
+
+                "/slow" -> {
+                    delay(10.seconds)
+                    respond("", HttpStatusCode.NotFound)
+                }
+
+                "/article" -> respond(
+                    "<html><main><article>${paragraphs(articleText)}</article></main></html>",
+                    headers = headersOf(HttpHeaders.ContentType, "text/html"),
+                )
+
+                else -> respond("", HttpStatusCode.NotFound)
+            }
+        }
+
+        val articles = RssNewsSource(
+            client,
+            listOf("https://feed.example/feed"),
+            articleRequestTimeout = 100.milliseconds,
+        ).fetch(DayWindow(LocalDate.of(2026, 11, 3)))
+
+        assertEquals(1, articles.size)
+        assertTrue(articles.single().body.contains("new market development"))
+    }
+
+    @Test
+    fun `fails the feed when every publisher article times out`() {
+        val client = mockClient { request ->
+            when (request.url.encodedPath) {
+                "/feed" -> respond(rss("https://93.184.216.34/slow"))
+
+                else -> {
+                    delay(10.seconds)
+                    respond("", HttpStatusCode.NotFound)
+                }
+            }
+        }
+
+        assertFailsWith<NewsFeedUnavailableException> {
+            RssNewsSource(
+                client,
+                listOf("https://feed.example/feed"),
+                articleRequestTimeout = 100.milliseconds,
+            ).fetch(DayWindow(LocalDate.of(2026, 11, 3)))
+        }
+    }
+
     private fun mockClient(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
         HttpClient(MockEngine) {
             engine {
@@ -175,15 +232,15 @@ class PublisherArticleTextFetcherTest {
             }
         }
 
-    private fun rss(articleUrl: String) = """
-        <rss version="2.0"><channel><item>
-          <title>Market headline</title>
-          <link>$articleUrl</link>
-          <pubDate>Tue, 03 Nov 2026 09:00:00 GMT</pubDate>
-          <source url="https://93.184.216.34">Example Publisher</source>
-          <description>Headline-only teaser.</description>
-        </item></channel></rss>
-    """.trimIndent()
+    private fun rss(vararg articleUrls: String): String {
+        val items = articleUrls.joinToString("") { articleUrl ->
+            """<item><title>Market headline</title><link>$articleUrl</link>""" +
+                """<pubDate>Tue, 03 Nov 2026 09:00:00 GMT</pubDate>""" +
+                """<source url="https://93.184.216.34">Example Publisher</source>""" +
+                """<description>Headline-only teaser.</description></item>"""
+        }
+        return "<rss version=\"2.0\"><channel>$items</channel></rss>"
+    }
 
     private fun paragraphs(text: String) = "<p>$text</p><p>$text</p><p>$text</p>"
 }

@@ -8,7 +8,9 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.jsoup.Jsoup
@@ -23,10 +25,16 @@ import java.time.format.DateTimeFormatter
 import java.util.concurrent.CancellationException
 import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
-class RssNewsSource(private val client: HttpClient, private val feedUrls: List<String> = DEFAULT_FEEDS) : NewsSource {
+class RssNewsSource(
+    private val client: HttpClient,
+    private val feedUrls: List<String> = DEFAULT_FEEDS,
+    articleRequestTimeout: Duration = DEFAULT_ARTICLE_REQUEST_TIMEOUT,
+) : NewsSource {
 
-    private val articleTextFetcher = PublisherArticleTextFetcher(client)
+    private val articleTextFetcher = PublisherArticleTextFetcher(client, articleRequestTimeout)
 
     override fun fetch(window: DayWindow): List<Article> = runBlocking {
         var successfulFeeds = 0
@@ -49,16 +57,7 @@ class RssNewsSource(private val client: HttpClient, private val feedUrls: List<S
             }
         }
             .filter { it.publishedAt == window.date }.distinctBy { it.url }
-        candidates.mapNotNull { candidate ->
-            try {
-                articleTextFetcher.fetch(candidate)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                log.warn("Could not fetch publisher article {}", candidate.url, e)
-                null
-            }
-        }
+        articleTextFetcher.fetchAll(candidates)
     }
 
     companion object {
@@ -79,9 +78,10 @@ class GdeltNewsSource(
     private val client: HttpClient,
     private val endpoint: String =
         "https://api.gdeltproject.org/api/v2/doc/doc?query=markets&mode=artlist&format=rss&maxrecords=250",
+    articleRequestTimeout: Duration = DEFAULT_ARTICLE_REQUEST_TIMEOUT,
 ) : NewsSource {
 
-    private val articleTextFetcher = PublisherArticleTextFetcher(client)
+    private val articleTextFetcher = PublisherArticleTextFetcher(client, articleRequestTimeout)
 
     override fun fetch(window: DayWindow): List<Article> = runBlocking {
         val candidates = try {
@@ -93,16 +93,7 @@ class GdeltNewsSource(
             log.warn("Could not read GDELT feed {}", endpoint, e)
             throw NewsFeedUnavailableException("GDELT feed failed: $endpoint")
         }
-        candidates.mapNotNull { candidate ->
-            try {
-                articleTextFetcher.fetch(candidate)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                log.warn("Could not fetch publisher article {}", candidate.url, e)
-                null
-            }
-        }
+        articleTextFetcher.fetchAll(candidates)
     }
 
     private suspend fun fetchFeed(): String {
@@ -148,6 +139,10 @@ class CompositeNewsSource(private val sources: List<NewsSource>) : NewsSource {
 }
 
 class NewsFeedUnavailableException(message: String) : RuntimeException(message)
+
+private class PublisherArticleTimeoutException(url: String) : RuntimeException("Publisher article timed out: $url")
+
+private val DEFAULT_ARTICLE_REQUEST_TIMEOUT = 15.seconds
 
 private suspend fun HttpResponse.successfulBody(): String {
     check(status.value in 200..299) { "News feed returned HTTP ${status.value}" }
@@ -219,8 +214,30 @@ private data class RssEntry(
     val publishedAt: LocalDate,
 )
 
-private class PublisherArticleTextFetcher(private val client: HttpClient) {
+private class PublisherArticleTextFetcher(private val client: HttpClient, private val requestTimeout: Duration) {
     private val redirectDisabledClient = client.config { followRedirects = false }
+
+    suspend fun fetchAll(candidates: List<RssEntry>): List<Article> {
+        var timedOut = 0
+        val articles = candidates.mapNotNull { candidate ->
+            try {
+                fetch(candidate)
+            } catch (_: PublisherArticleTimeoutException) {
+                timedOut++
+                log.warn("Timed out fetching publisher article {}", candidate.url)
+                null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log.warn("Could not fetch publisher article {}", candidate.url, e)
+                null
+            }
+        }
+        if (candidates.isNotEmpty() && timedOut == candidates.size) {
+            throw NewsFeedUnavailableException("All publisher articles timed out")
+        }
+        return articles
+    }
 
     suspend fun fetch(entry: RssEntry): Article? {
         val uri = URI(entry.url)
@@ -229,15 +246,15 @@ private class PublisherArticleTextFetcher(private val client: HttpClient) {
         if (!uri.hasPublicAddress()) return null
 
         val response = try {
-            withTimeout(ARTICLE_REQUEST_TIMEOUT_MILLIS) {
+            withTimeout(requestTimeout) {
                 redirectDisabledClient.get(entry.url) {
                     headers.append("User-Agent", USER_AGENT)
                     headers.append("Accept", "text/html,application/xhtml+xml")
                 }
             }
         } catch (e: TimeoutCancellationException) {
-            log.warn("Timed out fetching publisher article {}", entry.url, e)
-            return null
+            if (!currentCoroutineContext().isActive) throw e
+            throw PublisherArticleTimeoutException(entry.url)
         }
         if (response.status.value !in 200..299) return null
 
@@ -308,7 +325,6 @@ private class PublisherArticleTextFetcher(private val client: HttpClient) {
     }
 
     private companion object {
-        const val ARTICLE_REQUEST_TIMEOUT_MILLIS = 15_000L
         const val MINIMUM_ARTICLE_WORDS = 80
         const val USER_AGENT = "market-brief/0.1.0"
         val ARTICLE_BODY_SELECTORS = listOf(
