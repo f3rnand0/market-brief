@@ -277,7 +277,11 @@ limited to `actions: write` on this repository. The workflow itself has no
 holidays for dispatched runs.
 
 A scheduled run checks whether its selected report date already exists and
-skips it when present. It does not search for or generate older missing dates.
+skips it when present. The workflow also caches each newly generated report
+JSON under a key for its date, and the generator reuses an existing report
+JSON for its date instead of calling the LLM. Together, a retried run for the
+same date publishes without a second LLM run. It does not search for or
+generate older missing dates.
 If a run failed, dispatch **Generate Report** with `report_date` set to the
 missing date (`YYYY-MM-DD`); a blank input selects yesterday. Backfills cannot
 be future dated and, when an archive exists, must be within 30 calendar days of
