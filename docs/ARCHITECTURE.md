@@ -310,8 +310,11 @@ Concrete adapters implementing the domain ports.
   `article` / `main` content and requires at least 80 words. It accepts only
   HTTP URLs and rejects Google News redirects. Candidates with inaccessible or
   short pages are skipped; the word-count floor filters headlines and teasers
-  but does not establish that the full story was captured. Individual page and
-  feed failures are logged. A failed feed or source is tolerated when another
+  but does not establish that the full story was captured. The address lookup,
+  request, and body read for each publisher article are bounded together at 15
+  seconds; a timed-out article is logged and skipped.
+  If every candidate from a source times out, that source fails. Individual page
+  and feed failures are logged. A failed feed or source is tolerated when another
   succeeds; if all fail, `NewsFeedUnavailableException` fails report
   generation. A GDELT HTTP 429 is retried once after one second. A successful
   empty feed is a valid empty result. `NewsSource.fetch`
