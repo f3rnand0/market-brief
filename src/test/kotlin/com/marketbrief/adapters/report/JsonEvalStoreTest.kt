@@ -28,6 +28,25 @@ class JsonEvalStoreTest {
     }
 
     @Test
+    fun `saves the latest report to the latest directory`() = withTempDirectory { directory ->
+        val latest = directory.resolve("latest")
+        val report = EvalReport(
+            id = "eval-2",
+            generatedAt = Instant.parse("2026-12-22T08:00:00Z"),
+            metrics = mapOf("precision" to 0.5),
+            markdown = "# Latest",
+        )
+
+        JsonEvalStore(directory.resolve("evals"), latest).save(report)
+
+        assertEquals("# Latest", Files.readString(latest.resolve("latest.md")))
+        assertEquals(
+            Files.readString(directory.resolve("evals/eval-2.json")),
+            Files.readString(latest.resolve("latest.json")),
+        )
+    }
+
+    @Test
     fun `load returns null when no evaluation was saved`() = withTempDirectory { directory ->
         assertNull(JsonEvalStore(directory).load("missing"))
     }

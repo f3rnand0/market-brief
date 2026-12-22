@@ -66,7 +66,7 @@ class ReportRoutesTest {
         assertEquals(HttpStatusCode.OK, response.status)
         val dto = ReportMapper.format.decodeFromString<ReportDto>(response.bodyAsText())
         assertEquals(generatedDate.toString(), dto.date)
-        assertEquals("4.995 (+0.18%)", fixedIncomeQuote(dto).display)
+        assertEquals("5.00 (+0.18%)", fixedIncomeQuote(dto).display)
         assertNotNull(store.load(generatedDate))
     }
 

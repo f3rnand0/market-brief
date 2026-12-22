@@ -66,9 +66,8 @@ object ReportMapper {
         otherNews = dto.otherNews.map(::toDomain),
     )
 
-    internal fun formatQuote(quote: InstrumentQuote): String = when (quote.instrument.assetClass) {
-        else -> "${quote.value.toPlainString()} (${percent(quote.changePercent)}%)"
-    }
+    internal fun formatQuote(quote: InstrumentQuote): String =
+        "${quote.value.setScale(2, RoundingMode.HALF_UP).toPlainString()} (${percent(quote.changePercent)}%)"
 
     private fun snapshotGroups(snapshot: Snapshot): List<SnapshotGroupDto> {
         val quotesByClass = snapshot.quotes.groupBy { it.instrument.assetClass }

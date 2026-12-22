@@ -59,7 +59,7 @@ setup and ADR-0003 for the provider boundary.
 | Layer | Package | Depends on |
 | --- | --- | --- |
 | Domain | `com.marketbrief.domain` | None |
-| Application | `com.marketbrief.application` | Domain, coroutines |
+| Application | `com.marketbrief.application` | Domain, coroutines, SLF4J |
 | Adapters | `com.marketbrief.adapters` | Domain, report format, external libraries |
 | Report format | `com.marketbrief.reportformat` | Domain |
 | Presentation | `com.marketbrief.http` | Domain, application, report format |
@@ -150,19 +150,20 @@ Section assembly follows these rules:
 
 - The summary takes S&P 500 and Nasdaq Composite values from `Snapshot` and
   causes from matching `MARKET_MOVE` items. Missing index data renders as
-  `"<index>: data unavailable."`; a complete snapshot without index quotes
-  renders "No major index moves.".
+  `"<index>: data unavailable."`; when neither index is quoted or listed as
+  missing, it renders "No major index moves.". The producer must list every
+  requested instrument it could not resolve in `missing`.
 - Global `MACRO` and `MARKET_MOVE` items go to `Report.otherNews`.
 - The transition banner is chosen from `otherNews` by `TopNewsSelector`
   (rules in [PRD](PRD.md) §5.1). It may repeat items that also appear in their
   own section; that is the only duplication the report allows.
 - `COMPANY` and `SECTOR` items go only to the company/sector section. Items are
   balanced round-robin across US, China, and Global, up to four items. A
-  company subject appears at most once in this section.
+  company's primary (first) subject appears at most once in this section.
 - Other regional items exclude Global and company/sector items. They are sorted
   by publication date, then outlet and Article ID. Before section selection,
-  duplicate items with the same type and normalized subjects are removed across
-  the report. Each region and the global other-news section has a four-item
+  duplicate items with the same type, normalized subjects, and normalized
+  assertion are removed across the report. Each region and the global other-news section has a four-item
   limit; regional sections also keep a two-item-per-outlet limit.
 
 ### 2.5 Ports (interfaces owned by the domain)
@@ -190,11 +191,22 @@ interface ClaimSupportJudge {                // claim-quality evaluation
 interface ReportStore {                    // persist / load reports
     fun save(report: Report)
     fun load(date: LocalDate): Report?
+    fun loadLatest(): Report?
 }
 
 interface EvalStore {                      // persist / load eval reports
     fun save(report: EvalReport)
     fun load(id: String): EvalReport?
+}
+
+interface EvalCheckpointStore {            // resume an interrupted eval run
+    fun load(): EvalCheckpoint?
+    fun save(checkpoint: EvalCheckpoint)
+    fun clear()
+}
+
+interface EvalHistoryStore {               // append a completed eval to the history
+    fun append(report: EvalReport, durationMillis: Long)
 }
 ```
 
@@ -211,6 +223,10 @@ listed separately from production wiring:
 - `ClaimSupportJudge`: `LangChain4jClaimSupportJudge`; deterministic fake in tests.
 - `ReportStore`: `JsonReportStore`; `InMemoryReportStore` in tests.
 - `EvalStore`: `JsonEvalStore`; `InMemoryEvalStore` in tests.
+- `EvalCheckpointStore`: `JsonEvalCheckpointStore`; checkpoints in-flight eval
+  extractions (§6).
+- `EvalHistoryStore`: `MarkdownEvalHistoryStore`; appends each eval to the
+  history file (§6).
 
 `QuoteFetcher` is the adapters-internal seam: `YahooQuoteFetcher` and
 `CnbcQuoteFetcher` implement it; only the composite implements the domain port.
@@ -314,7 +330,7 @@ Concrete adapters implementing the domain ports.
   GDELT uses its document API. Both fetch publisher-page text before creating an
   `Article`. `PublisherArticleTextFetcher` selects known body containers or
   `article` / `main` content and requires at least 80 words. It accepts only
-  HTTP URLs and rejects Google News redirects. Candidates with inaccessible or
+  http and https URLs and rejects Google News redirects. Candidates with inaccessible or
   short pages are skipped; the word-count floor filters headlines and teasers
   but does not establish that the full story was captured. The address lookup,
   request, and body read for each publisher article are bounded together at 15
@@ -358,7 +374,7 @@ shape, and both the presentation layer and `JsonReportStore` map through it.
 
 The snapshot stays a flat list in the domain. The wire mapper groups quotes by
 `instrument.assetClass` and formats each quote's `display` as value plus percent
-for every asset class, fixed income included (`4.995 (+0.18%)`). Missing
+for every asset class, fixed income included (`4.99 (+0.18%)`). Values and percentages show two decimals. Missing
 instruments travel as `missing` inside their asset-class group and render as
 "data unavailable" (ADR-0006), never as a market fact.
 
@@ -435,10 +451,14 @@ Input and output token rates in `config/application.yml` produce estimated cost
 in USD for the configured model. The estimate uses the catalog's standard
 rates; it does not account for cached-input discounts or time-based pricing
 multipliers. If usage or rates are unavailable, the report sets
-`cost.available` to `0.0` and omits the cost amounts.
+`cost.available` to `0.0`, meaning unavailable, and omits the cost amounts.
 
-`JsonEvalStore` writes versioned JSON and Markdown files; the HTTP API exposes
-the JSON report.
+`JsonEvalStore` writes versioned JSON and Markdown files to `storage.evalsDir`
+(gitignored) and overwrites `latest.json` and `latest.md` in
+`storage.latestEvalsDir` (default `docs/evals`, committed). The committed copy
+is the latest eval result; earlier reports remain in Git history and the
+history file. The HTTP API exposes the JSON report. The Gold-set model
+comparison test does not write to either directory.
 
 After saving a successful report, `MarkdownEvalHistoryStore` prepends an
 inputs-and-models table, a results table, and a result-dependent interpretation

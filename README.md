@@ -96,14 +96,19 @@ op run --env-file=config/secrets.env -- ./gradlew run
 and is gitignored. Other secret injectors can set the environment variable
 named by `llm.apiKeyEnv`.
 
+Eval results: each `RunEval` writes its full JSON and Markdown report to
+`storage.evalsDir` (`data/evals`, gitignored), overwrites the committed
+`docs/evals/latest.json` and `docs/evals/latest.md`, and appends a summary to
+[`docs/eval-history.md`](docs/eval-history.md).
+
 ## Test
 
 ```bash
 ./gradlew test
 ```
 
-Live tests (tagged `live`) call the configured LLM provider, so they are
-excluded from `test` and `build`. Run them explicitly with credentials:
+Live tests (tagged `live`) call external services: the configured LLM provider
+and live news feeds. They are excluded from `test` and `build`. Run them explicitly with credentials:
 
 ```bash
 op run --env-file=config/secrets.env -- ./gradlew liveTest
@@ -117,8 +122,7 @@ Run the local quality checks with:
 ./gradlew check
 ```
 
-The tracked Git hook can run ktlint when creating a merge commit. Enable it once
-per clone:
+The tracked Git hook runs ktlint before each push. Enable it once per clone:
 
 ```bash
 git config core.hooksPath .githooks
