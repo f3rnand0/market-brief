@@ -67,9 +67,6 @@ object ReportMapper {
     )
 
     internal fun formatQuote(quote: InstrumentQuote): String = when (quote.instrument.assetClass) {
-        AssetClass.FIXED_INCOME ->
-            "${quote.value.toPlainString()} (${basisPoints(quote.change)} bp, ${percent(quote.changePercent)}%)"
-
         else -> "${quote.value.toPlainString()} (${percent(quote.changePercent)}%)"
     }
 
@@ -113,6 +110,7 @@ object ReportMapper {
         cause = item.cause,
         metrics = item.metrics.map { MetricDto(it.value, it.unit) },
         source = SourceDto(item.source.articleId, item.source.quotes, item.source.articleUrl),
+        headline = item.headline,
     )
 
     private fun toDomain(item: NewsItemDto): NewsItem = NewsItem(
@@ -124,11 +122,10 @@ object ReportMapper {
         cause = item.cause,
         metrics = item.metrics.map { Metric(it.value, it.unit) },
         source = Source(item.source.articleId, item.source.quotes, item.source.articleUrl),
+        headline = item.headline,
     )
 
     private fun percent(value: BigDecimal): String = signed(value.setScale(2, RoundingMode.HALF_UP))
-
-    private fun basisPoints(change: BigDecimal): String = signed(change.multiply(BigDecimal(100)).stripTrailingZeros())
 
     private fun signed(value: BigDecimal): String = when {
         value.signum() > 0 -> "+${value.toPlainString()}"

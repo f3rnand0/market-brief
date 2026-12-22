@@ -41,7 +41,7 @@ class ReportMapperTest {
 
         val quote = ReportMapper.toDto(report).snapshot.single().quotes.single()
 
-        assertEquals("4.995 (+0.9 bp, +0.18%)", quote.display)
+        assertEquals("4.995 (+0.18%)", quote.display)
         assertEquals("0.009", quote.change)
         assertEquals("0.18", quote.changePercent)
     }

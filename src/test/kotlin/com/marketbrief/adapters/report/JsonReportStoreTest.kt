@@ -38,7 +38,7 @@ class JsonReportStoreTest {
         val json = Files.readString(directory.resolve("$date.json"))
 
         assertTrue(json.contains("\"assetClass\": \"FIXED_INCOME\""))
-        assertTrue(json.contains("\"display\": \"4.995 (+0.9 bp, +0.18%)\""))
+        assertTrue(json.contains("\"display\": \"4.995 (+0.18%)\""))
         assertTrue(json.contains("\"missing\": ["))
     }
 

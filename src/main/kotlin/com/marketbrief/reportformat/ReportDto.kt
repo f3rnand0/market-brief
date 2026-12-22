@@ -40,6 +40,7 @@ data class NewsItemDto(
     val cause: String? = null,
     val metrics: List<MetricDto> = emptyList(),
     val source: SourceDto,
+    val headline: String? = null,
 )
 
 @Serializable

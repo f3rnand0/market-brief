@@ -19,7 +19,7 @@ fun Route.reportRoutes(dependencies: ReportDependencies) {
         if (report == null) {
             call.respond(HttpStatusCode.NotFound, ErrorDto("No report has been generated yet"))
         } else {
-            call.respondText(ReportHtml.render(ReportMapper.toDto(report)), ContentType.Text.Html)
+            call.respondText(ReportHtml.render(report), ContentType.Text.Html)
         }
     }
 
@@ -34,7 +34,7 @@ fun Route.reportRoutes(dependencies: ReportDependencies) {
         if (report == null) {
             call.respond(HttpStatusCode.NotFound, ErrorDto("No report for $date"))
         } else {
-            call.respondText(ReportHtml.render(ReportMapper.toDto(report)), ContentType.Text.Html)
+            call.respondText(ReportHtml.render(report), ContentType.Text.Html)
         }
     }
 

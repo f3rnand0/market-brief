@@ -81,6 +81,9 @@ class LangChain4jNewsItemExtractor(
             region = enumValueOf<Region>(candidate.region.orEmpty().trim().uppercase()),
             subjects = candidate.subjects.map { Subject(it.trim()) },
             assertion = candidate.assertion.trim(),
+            headline = candidate.headline?.trim()?.takeIf { title ->
+                title.isNotEmpty() && title.split(WHITESPACE).size <= NewsItem.MAX_HEADLINE_WORDS
+            },
             direction = candidate.direction?.trim()?.takeIf { it.isNotEmpty() }
                 ?.let { enumValueOf<Direction>(it.uppercase()) },
             cause = candidate.cause?.trim()?.takeIf { it.isNotEmpty() },
@@ -115,6 +118,7 @@ class LangChain4jNewsItemExtractor(
         }
 
         private val log = LoggerFactory.getLogger(LangChain4jNewsItemExtractor::class.java)
+        private val WHITESPACE = Regex("\\s+")
 
         private val SYSTEM_PROMPT = """
             You extract typed market-news items from a single news article.
@@ -124,6 +128,7 @@ class LangChain4jNewsItemExtractor(
               "type": ${quotedNames(NewsItemType.entries)},
               "region": ${quotedNames(Region.entries)},
               "subjects": ["company, ticker, sector, index, or asset class", ...],
+              "headline": "short title, at most 8 words",
               "assertion": "one sentence stating the claim",
               "direction": ${quotedNames(Direction.entries)} | null,
               "cause": "reason for the move" | null,
@@ -154,6 +159,7 @@ private data class CandidateItem(
     val region: String? = null,
     val subjects: List<String> = emptyList(),
     val assertion: String = "",
+    val headline: String? = null,
     val direction: String? = null,
     val cause: String? = null,
     val metrics: List<CandidateMetric> = emptyList(),

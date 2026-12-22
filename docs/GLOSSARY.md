@@ -40,6 +40,14 @@ The typed unit of information extracted from an article: a single market move,
 company item, sector item, or macro item.
 _Avoid_: event, fact, claim
 
+**Headline**:
+A short title of at most eight words for a NewsItem, shown in the transition
+banner and news cards. The assertion remains the full claim.
+
+**Transition banner**:
+The block at the top of the Report that cycles through up to three top news
+items, one at a time. It is the only place a NewsItem may repeat.
+
 **Assertion**:
 The single natural-language claim carried by a NewsItem. Every assertion must
 be backed by a source.
