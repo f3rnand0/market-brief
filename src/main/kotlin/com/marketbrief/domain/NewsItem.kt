@@ -38,6 +38,7 @@ data class NewsItem(
     val cause: String? = null,
     val metrics: List<Metric> = emptyList(),
     val source: Source,
+    val headline: String? = null,
 ) {
     init {
         require(subjects.isNotEmpty()) { "NewsItem must name at least one subject" }
@@ -46,6 +47,15 @@ data class NewsItem(
             "Only MARKET_MOVE items may carry a cause"
         }
         require(cause == null || cause.isNotBlank()) { "Cause must not be blank when present" }
+        require(headline == null || headline.isNotBlank()) { "Headline must not be blank when present" }
+        require(headline == null || headline.trim().split(WHITESPACE).size <= MAX_HEADLINE_WORDS) {
+            "Headline must be at most $MAX_HEADLINE_WORDS words"
+        }
+    }
+
+    companion object {
+        const val MAX_HEADLINE_WORDS = 8
+        private val WHITESPACE = Regex("\\s+")
     }
 }
 

@@ -66,7 +66,7 @@ class ReportRoutesTest {
         assertEquals(HttpStatusCode.OK, response.status)
         val dto = ReportMapper.format.decodeFromString<ReportDto>(response.bodyAsText())
         assertEquals(generatedDate.toString(), dto.date)
-        assertEquals("4.995 (+0.9 bp, +0.18%)", fixedIncomeQuote(dto).display)
+        assertEquals("4.995 (+0.18%)", fixedIncomeQuote(dto).display)
         assertNotNull(store.load(generatedDate))
     }
 
@@ -101,10 +101,11 @@ class ReportRoutesTest {
         assertTrue(html.contains("<html"))
         assertTrue(html.contains("Market brief — $date"))
         assertTrue(html.contains("S&amp;P 500"))
-        assertTrue(html.contains("4.995"))
-        assertTrue(html.contains("+0.9 bp, +0.18%"))
+        assertTrue(html.contains("5.00"))
+        assertTrue(html.contains("+0.18%"))
+        assertTrue(!html.contains(" bp"))
         assertTrue(html.contains("Data unavailable"))
-        assertTrue(html.contains("Federal Reserve"))
+        assertTrue(html.contains("Something happened"))
     }
 
     @Test

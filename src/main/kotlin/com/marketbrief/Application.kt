@@ -99,7 +99,7 @@ private class StaticReportSite(private val reportsDirectory: Path) {
         Files.list(archiveDirectory).use { paths -> paths.forEach { Files.deleteIfExists(it) } }
         retained.sortedDescending().forEach { date ->
             val report = reports.load(date) ?: return@forEach
-            val html = ReportHtml.render(ReportMapper.toDto(report))
+            val html = ReportHtml.render(report)
             Files.writeString(archiveDirectory.resolve("$date.html"), html)
             Files.copy(
                 reportsDirectory.resolve("$date.json"),
@@ -111,7 +111,7 @@ private class StaticReportSite(private val reportsDirectory: Path) {
         val manifest = retainedDates.joinToString(separator = ",", prefix = "[", postfix = "]") { "\"$it\"" }
         Files.writeString(archiveDirectory.resolve("index.json"), "{\"reports\":$manifest}\n")
         val latest = retained.maxOrNull()?.let(reports::load) ?: return
-        val index = ReportHtml.render(ReportMapper.toDto(latest), retainedDates)
+        val index = ReportHtml.render(latest, retainedDates)
         Files.writeString(siteDirectory.resolve("index.html"), index)
     }
 }

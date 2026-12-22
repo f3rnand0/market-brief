@@ -47,28 +47,41 @@ polish.
   when the report was generated and how many distinct cited Articles it covers.
 - Email delivery is out of scope for v1.
 
-### 5.1 The four sections
+### 5.1 The report sections
 
-1. **Brief summary** — S&P 500 and Nasdaq Composite levels and moves (and their
-   cause), plus other important news. Levels and moves come from the snapshot;
-   the cause is cited LLM prose. Missing index data is reported as unavailable,
-   never as "no moves".
-2. **Market snapshot** — numbers and day-over-day changes for the instrument
-   set, grouped by asset class when rendered. Fixed income shows the latest
-   yield with the daily move in basis points and percent
-   (`4.995 (+0.9 bp, +0.18%)`); other asset classes show the percentage change.
-   Fully structured, sourced from the market-data API (no LLM).
-3. **Regional news** — the most relevant market news per region: US, China,
+1. **Transition banner** — the top news of the day, shown at the top of the
+   page. It cycles one item at a time, each for five seconds, and it is the
+   only place that repeats items from the other sections. Up to three items are
+   shown. Items are chosen from the other-news section: an item is eligible when
+   one of its `%` metrics has an absolute value of at least 1.0, and the largest
+   move comes first. When no item is eligible, the first three other-news items
+   are shown in their order, whether or not they carry a metric.
+   Each item shows a headline of at most eight words, then its assertion. The
+   banner has no separate day title or summary paragraph.
+2. **Markets** — the index board, then the cross-asset monitor. The index board
+   lists S&P 500, Nasdaq Composite (US), Shanghai Composite, Hang Seng (China),
+   STOXX Europe 600, DAX 40 (Europe), Nikkei 225 (Japan) and FTSE 100 (UK), in
+   that order. The summary sentence (S&P 500 and Nasdaq Composite levels and
+   moves) sits below the index board. Missing index data is reported as
+   unavailable, never as "no moves". Values and percentages always show two
+   decimals. Each daily move shows a direction emoji (📈 for up, 📉 for down,
+   ➖ for zero) and a signed percentage such as `+0.18%`. Fixed income shows
+   the percentage move only, with the direction following the yield's own
+   move. Figures come from the market-data API, never from the LLM.
+3. **Other important news** — global macro and market news, at most four items.
+4. **Regional news** — the most relevant market news per region: US, China,
    Europe, Latam, Asia, with at most four items per region.
-4. **Company / sector news** — the most relevant news about the biggest
+5. **Company / sector news** — the most relevant news about the biggest
    companies and sectors, up to four items balanced across US / China / Global
    (not US-only). A company appears at most once in this section.
-   Each `NewsItem` appears in exactly one section: company and sector items
-   are never duplicated into the regional sections.
 
-Global macro and market news in the other-news section is capped at four items.
-Duplicate news items with the same type and subjects are removed across the
-report before section selection.
+Each `NewsItem` appears in exactly one of sections 3 to 5, and company and sector
+items are never duplicated into the regional sections. The transition banner
+may repeat any of them. Duplicate news items with the same type and subjects are
+removed across the report before section selection.
+
+News items carry no type, region or other tags in the rendered page, and no
+emoji except the market direction indicators.
 
 ## 6. Information integrity
 

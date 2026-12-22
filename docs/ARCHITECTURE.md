@@ -62,7 +62,7 @@ setup and ADR-0003 for the provider boundary.
 | Application | `com.marketbrief.application` | Domain, coroutines |
 | Adapters | `com.marketbrief.adapters` | Domain, report format, external libraries |
 | Report format | `com.marketbrief.reportformat` | Domain |
-| Presentation | `com.marketbrief.http` | Application, report format |
+| Presentation | `com.marketbrief.http` | Domain, application, report format |
 | Scheduling | `com.marketbrief.scheduling` | Coroutines, `java.time`, SLF4J |
 | Configuration | `com.marketbrief.config` | kaml, kotlinx.serialization |
 | Composition root | `com.marketbrief` | Application, adapters, domain, HTTP, scheduling, configuration, Ktor |
@@ -84,6 +84,9 @@ article:
 - `subjects` — the companies/tickers, sectors, indices, or asset classes the
   item is about
 - `assertion` — the claim, a single natural-language sentence
+- `headline` — optional short title of at most eight words, shown by the
+  transition banner and news cards. Absent on items produced before the field
+  existed; the renderer then shows the assertion as the title.
 - `direction` — optional UP / DOWN / FLAT; typically set on moves
 - `cause` — optional free text on `MARKET_MOVE` items; must itself be
   source-backed
@@ -150,6 +153,9 @@ Section assembly follows these rules:
   `"<index>: data unavailable."`; a complete snapshot without index quotes
   renders "No major index moves.".
 - Global `MACRO` and `MARKET_MOVE` items go to `Report.otherNews`.
+- The transition banner is chosen from `otherNews` by `TopNewsSelector`
+  (rules in [PRD](PRD.md) §5.1). It may repeat items that also appear in their
+  own section; that is the only duplication the report allows.
 - `COMPANY` and `SECTOR` items go only to the company/sector section. Items are
   balanced round-robin across US, China, and Global, up to four items. A
   company subject appears at most once in this section.
@@ -323,7 +329,9 @@ Concrete adapters implementing the domain ports.
 - **`LangChain4jNewsItemExtractor`** — the LLM adapter. It uses one
   OpenAI-compatible model (ADR-0003), requests JSON-object output, and parses
   the response with kotlinx.serialization. The input Article supplies the
-  citation's `articleId`; the model supplies quote spans. Candidates that fail
+  citation's `articleId`; the model supplies quote spans and a `headline`. A
+  headline over eight words is discarded and the item is kept without one.
+  Candidates that fail
   domain invariants are dropped and counted as `droppedCandidateCount`. The
   adapter returns token usage and estimated cost when rates are configured.
   OpenCode endpoints receive the provider-required `User-Agent` and
@@ -349,10 +357,18 @@ serialized directly; `com.marketbrief.reportformat` owns the `@Serializable` rep
 shape, and both the presentation layer and `JsonReportStore` map through it.
 
 The snapshot stays a flat list in the domain. The wire mapper groups quotes by
-`instrument.assetClass` for rendering and formats each quote once: fixed income
-as `4.995 (+0.9 bp, +0.18%)`, other asset classes as value plus percent. Missing
+`instrument.assetClass` and formats each quote's `display` as value plus percent
+for every asset class, fixed income included (`4.995 (+0.18%)`). Missing
 instruments travel as `missing` inside their asset-class group and render as
 "data unavailable" (ADR-0006), never as a market fact.
+
+`ReportHtml` renders the domain `Report` directly, not the wire DTO. It formats
+values to two decimals and moves as a direction emoji plus a signed two-decimal
+percentage. It draws the index board in the fixed order from PRD §5.1 and the
+cross-asset monitor from the remaining quotes. The transition banner cycles with
+CSS keyframes only: each item holds for five seconds, one at a time, and no
+JavaScript runs. With `prefers-reduced-motion`, only the first item shows.
+A single item is shown statically, without cycling.
 
 | Method | Path                       | Purpose                          |
 |--------|----------------------------|----------------------------------|
