@@ -2,42 +2,58 @@
 
 ## Current Gold set
 
-`gold-3` contains 257 claims across the 32 packaged Articles. Each claim is
-marked `CORE` or `SECONDARY`; core claims count twice as much for
-priority-weighted recall. The Articles were independently reviewed against the
+`gold-3` is the current Gold set: 257 claims across 32 packaged Articles. Each
+claim is `CORE` or `SECONDARY`; core claims count twice in priority-weighted
+recall. The Articles were reviewed against the
 [Gold annotation rubric](gold-annotation-rubric.md) and adjudicated against
-their full text.
+their full text. `gold-3` adds three claims to `gold-2` (articles 019, 021, and
+029).
 
-## Baseline status
+## Current baseline
 
-The latest live comparison used `gold-2`, before the current labels were
-updated. Its results and the review of every unmatched DeepSeek prediction are
-in the [Gold-2 baseline review](gold-2-baseline-review.md). Run a new baseline
-before using those results to assess `gold-3`.
+The latest run is `gold-3`, with `deepseek-v4.1-flash` as extractor and
+`minimax-m3` as judge. Its full report is in
+[`docs/evals/latest.md`](../evals/latest.md), and its summary is the top entry
+in [`docs/eval-history.md`](../eval-history.md).
 
-**Question:** Did the model capture the Article's important information
-faithfully, and avoid adding low-value or misleading claims?
+Read the results with these limits:
 
-**Gold-2 finding:** For the 95 unmatched DeepSeek predictions reviewed, the
-audit found no unsupported or contradicted claims and only two low-relevance
-background claims. It judged 88 as already represented by Gold claims, two as
-useful expansions, and three as valid additions. This supports fidelity and
-restraint in the reviewed subset; overall completeness remains unproven.
-Candidate recall (0.382) and priority-weighted recall (0.393) are alignment
-proxies, and 93.2% of the judge's claims were indeterminate. See the [baseline
-review](gold-2-baseline-review.md) for the full findings and limits.
+- **Use candidate alignment and field-level scores.** Exact precision and recall
+  are 0 in every run, because exact matching requires every field to agree.
+  Candidate alignment is a review proxy, not a count of confirmed claims.
+- **The judge mostly abstains.** Most judgments are `INDETERMINATE`, so the
+  support, completeness, and relevance rates describe few verdicts. Zero
+  unsupported, incomplete, or low-relevance rates mean no verdict was reached,
+  not that the claims were checked.
+- **Quote presence is a literal check.** It confirms the quoted text appears in
+  the Article, not that the quote supports the claim.
+- **Gold versions are not directly comparable.** Results on `gold-2` do not
+  measure change against `gold-3` without a rerun on the current labels.
+
+## Earlier baseline: gold-2
+
+The `gold-2` comparison is historical. It is committed as
+[`docs/evals/gold-2-model-comparison.md`](../evals/gold-2-model-comparison.md).
+The [Gold-2 baseline review](gold-2-baseline-review.md) audits every unmatched
+DeepSeek prediction. It found no unsupported or contradicted claims, two
+low-relevance background claims, and 95 unmatched predictions: 88 already
+represented in Gold, two expansions of existing claims, and three added claims.
+That supports fidelity in the reviewed subset. It does not show overall
+completeness.
 
 Model-comparison instructions, provider details, and token rates are in the
 [LangChain4j model comparison](langchain4j-model-comparison.md).
 
 ## Remaining improvements
 
-- Expand the labeled corpus across topics, regions, outlets, and writing
-  styles, then establish a separately reviewed holdout set before using added
-  Articles for tuning.
+- Find out why the judge returns `INDETERMINATE` for most claims, then test a
+  prompt or provider change against a reviewed sample before relying on the
+  verdicts.
+- Record human verdicts for a representative claim-quality sample. Compare them
+  with judge outcomes before relying on automated verdicts.
 - Manually adjudicate unmatched predictions and Gold claims before treating
-  candidate alignment recall as missed coverage; report human-reviewed coverage
+  candidate alignment recall as missed coverage. Report human-reviewed coverage
   separately from alignment proxies.
-- Record human verdicts for a representative claim-quality sample, compare
-  them with judge outcomes, and evaluate judge/provider combinations against
-  those examples before relying on automated verdicts.
+- Expand the labeled corpus across topics, regions, outlets, and writing styles.
+  Then establish a separately reviewed holdout set before using added Articles
+  for tuning.
