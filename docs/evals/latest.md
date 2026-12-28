@@ -1,0 +1,696 @@
+# Extraction evaluation
+
+Gold set: `gold-3`
+Articles: article-001, article-002, article-003, article-004, article-005, article-006, article-007, article-008, article-009, article-010, article-011, article-012, article-013, article-014, article-015, article-016, article-017, article-018, article-019, article-020, article-021, article-022, article-023, article-024, article-025, article-026, article-027, article-028, article-029, article-030, article-031, article-032
+
+Exact scores require every NewsItem field to match. Normalized exact matches allow case and punctuation changes, but still require all fields to agree.
+Claim alignment uses one-to-one Article-level pairs with similar assertion or subject wording and no conflicting direction or metrics. These are review candidates, not confirmed matches.
+Priority-weighted recall counts each CORE Gold claim twice and each SECONDARY claim once. It uses candidate claim alignments as a coverage proxy.
+Supported relevant precision and the unsupported, incomplete, and low-relevance rates are model-judge estimates over all predicted NewsItems; indeterminate judgments do not count as positive findings.
+
+| Metric | Value |
+|---|---:|
+| accuracy.precision | 0.3091 |
+| accuracy.recall | 0.2129 |
+| precision | 0.0000 |
+| recall | 0.0000 |
+| normalizedExact.precision | 0.0000 |
+| normalizedExact.recall | 0.0000 |
+| claimAlignment.candidatePrecision | 0.5254 |
+| claimAlignment.candidateRecall | 0.3619 |
+| priorityWeightedRecall | 0.3750 |
+| coreRecall | 0.4364 |
+| secondaryRecall | 0.3416 |
+| missingValues | 1.0000 |
+| predictedItems | 177.0000 |
+| expectedItems | 257.0000 |
+| missingCount | 257.0000 |
+| citationQuotePresence | 1.0000 |
+| unsupportedClaims | 0.0000 |
+| supportedClaims | 0.0847 |
+| indeterminateClaims | 0.9153 |
+| supportedRelevantPrecision | 0.0847 |
+| unsupportedOrContradictedClaimRate | 0.0000 |
+| incompleteClaimRate | 0.0000 |
+| lowRelevanceOutputRate | 0.0000 |
+| unsupportedCount | 0.0000 |
+| usage.inputTokens | 164607.0000 |
+| usage.outputTokens | 168243.0000 |
+| usage.calls | 209.0000 |
+| usage.callsWithTokens | 209.0000 |
+| cost.available | 1.0000 |
+| cost.estimatedUsd | 0.1811 |
+| cost.estimatedUsdPerNewsItem | 0.0010 |
+
+## Candidate claim alignments for review
+- article-001: candidate (assertion similarity 1.00)
+  - Predicted: MARKET_MOVE / US 10-year Treasury yield, Treasury yields, US Treasuries — The US 10-year Treasury yield rose 0.9 basis points to 4.995% as traders pushed back expectations for easing.
+  - Gold: MARKET_MOVE / US 10-year Treasury yield — The US 10-year Treasury yield rose 0.9 basis points to 4.995% as traders pushed back expectations for easing.
+  - Different fields: subjects, cause, metrics
+- article-001: candidate (assertion similarity 0.88)
+  - Predicted: MACRO / Federal Reserve, interest rates, monetary policy — Two Federal Reserve officials said the central bank is in no hurry to cut interest rates.
+  - Gold: MACRO / Federal Reserve — Two Federal Reserve officials said the central bank was in no hurry to cut interest rates.
+  - Different fields: subjects, assertion wording
+- article-002: candidate (assertion similarity 0.53)
+  - Predicted: MACRO / People's Bank of China, reserve requirement ratio, Chinese banking sector — The People's Bank of China cut the reserve requirement ratio for major banks by 25 basis points, its first reduction this year.
+  - Gold: MACRO / People’s Bank of China — The PBOC cut the reserve requirement ratio for major banks by 25 basis points, its first reduction this year, to release long-term liquidity and support credit growth.
+  - Different fields: subjects, assertion wording, direction, metrics
+- article-002: candidate (assertion similarity 0.52)
+  - Predicted: MARKET_MOVE / Shanghai Composite, Hang Seng Index, Chinese equities — The Shanghai Composite rose 0.9% and the Hang Seng gained 1.4% on news of the PBOC's reserve requirement ratio cut.
+  - Gold: MARKET_MOVE / Shanghai Composite — The Shanghai Composite rose 0.9% on the PBOC reserve requirement cut.
+  - Different fields: subjects, assertion wording, cause, metrics
+- article-003: candidate (assertion similarity 1.00)
+  - Predicted: MACRO / Eurozone inflation, consumer prices — Eurozone consumer price inflation slowed to 2.1% in October from 2.3% in September, matching forecasts.
+  - Gold: MACRO / Eurozone inflation — Eurozone consumer price inflation slowed to 2.1% in October from 2.3% in September, matching forecasts.
+  - Different fields: subjects, direction
+- article-003: candidate (assertion similarity 0.58)
+  - Predicted: MARKET_MOVE / STOXX Europe 600, DAX 40, European equities — The STOXX Europe 600 rose 0.6% and the DAX 40 added 0.8%.
+  - Gold: MARKET_MOVE / STOXX Europe 600 — The STOXX Europe 600 rose 0.6%.
+  - Different fields: subjects, assertion wording, cause, metrics
+- article-003: candidate (assertion similarity 0.88)
+  - Predicted: MACRO / European Central Bank, deposit rate — The European Central Bank is expected to keep its deposit rate unchanged at its next meeting.
+  - Gold: MACRO / European Central Bank — The European Central Bank was expected to keep its deposit rate unchanged at its next meeting.
+  - Different fields: subjects, assertion wording, direction
+- article-004: candidate (assertion similarity 0.78)
+  - Predicted: MARKET_MOVE / Ibovespa — The Ibovespa rose 0.3% after the decision.
+  - Gold: MARKET_MOVE / Ibovespa — The Ibovespa rose 0.3% after the central bank decision.
+  - Different fields: assertion wording, cause
+- article-005: candidate (assertion similarity 0.56)
+  - Predicted: MACRO / Bank of Japan, short-term policy rate — The Bank of Japan left its short-term policy rate unchanged at 0.5% and said it would keep assessing wage growth before another hike.
+  - Gold: MACRO / Bank of Japan — The Bank of Japan left its short-term policy rate unchanged at 0.5%.
+  - Different fields: subjects, assertion wording
+- article-005: candidate (assertion similarity 1.00)
+  - Predicted: MARKET_MOVE / Nikkei 225, equity index — The Nikkei 225 fell 0.4%.
+  - Gold: MARKET_MOVE / Nikkei 225 — The Nikkei 225 fell 0.4%.
+  - Different fields: subjects, metrics
+- article-005: candidate (assertion similarity 1.00)
+  - Predicted: MARKET_MOVE / yen, USD/JPY — The yen weakened modestly against the dollar.
+  - Gold: MARKET_MOVE / Japanese yen — The yen weakened modestly against the dollar.
+  - Different fields: subjects
+- article-005: candidate (assertion similarity 1.00)
+  - Predicted: MARKET_MOVE / Japan 10-year yield, government bond yield — The Japan 10-year yield was little changed.
+  - Gold: MARKET_MOVE / Japan 10-year yield — The Japan 10-year yield was little changed.
+  - Different fields: subjects
+- article-006: candidate (assertion similarity 0.83)
+  - Predicted: MACRO / OPEC+, oil production — OPEC+ agreed to extend its voluntary production cuts through the first quarter of next year, saying the decision reflected a cautious view of demand.
+  - Gold: MACRO / OPEC+ — OPEC+ agreed to extend its voluntary production cuts through the first quarter of next year, citing a cautious view of demand.
+  - Different fields: subjects, assertion wording
+- article-006: candidate (assertion similarity 0.42)
+  - Predicted: MARKET_MOVE / Brent crude, oil — Brent crude rose 1.2% to $78.40 a barrel after OPEC+ agreed to extend voluntary production cuts through the first quarter of next year.
+  - Gold: MARKET_MOVE / Brent crude — Brent crude rose 1.2% to $78.40 a barrel.
+  - Different fields: subjects, assertion wording, cause, metrics
+- article-007: candidate (assertion similarity 1.00)
+  - Predicted: MARKET_MOVE / Nvidia, Nvidia shares — Nvidia shares rose 3.2% in after-hours trading.
+  - Gold: MARKET_MOVE / Nvidia — Nvidia shares rose 3.2% in after-hours trading.
+  - Different fields: subjects
+- article-008: candidate (assertion similarity 0.68)
+  - Predicted: MARKET_MOVE / semiconductor stocks, Philadelphia Semiconductor Index, AI infrastructure — Semiconductor shares climbed after several cloud providers raised their capital spending forecasts for AI infrastructure, and the Philadelphia Semiconductor Index rose 2.4%.
+  - Gold: SECTOR / Cloud providers, AI infrastructure — Semiconductor shares climbed after several cloud providers raised their capital spending forecasts for AI infrastructure.
+  - Different fields: type, region, subjects, assertion wording, direction, cause, metrics
+- article-008: candidate (assertion similarity 1.00)
+  - Predicted: SECTOR / advanced packaging capacity, chipmakers, semiconductors — Analysts said advanced packaging capacity remains the main bottleneck for chipmakers.
+  - Gold: SECTOR / Semiconductors, Advanced packaging — Analysts said advanced packaging capacity remains the main bottleneck for chipmakers.
+  - Different fields: subjects
+- article-009: candidate (assertion similarity 0.65)
+  - Predicted: COMPANY / Canva, growth — Canva said its growth slowed for the first time in a decade during its hardest year yet.
+  - Gold: COMPANY / Canva — Canva said growth had slowed for the first time in a decade.
+  - Different fields: region, subjects, assertion wording, direction
+- article-009: candidate (assertion similarity 0.81)
+  - Predicted: MARKET_MOVE / Canva, internal valuation, AI expenses — Canva reportedly cut its own internal valuation amid soaring AI expenses related to the roll out of new products.
+  - Gold: COMPANY / Canva — Canva also reportedly cut its own internal valuation amid soaring AI expenses related to the rollout of new products.
+  - Different fields: type, region, subjects, assertion wording, direction, cause
+- article-010: candidate (assertion similarity 0.54)
+  - Predicted: MACRO / Bank of England, Bank Rate, UK interest rates — Policymakers at the Bank of England are expected to raise UK interest rates for the first time in more than three years, with most analysts expecting Bank Rate to go up from 3.75% to 4%.
+  - Gold: MACRO / Bank of England, UK interest rates — Policymakers were expected to raise the Bank of England rate from 3.75% to 4% at their next meeting, the first increase in more than three years.
+  - Different fields: subjects, assertion wording, direction
+- article-010: candidate (assertion similarity 0.59)
+  - Predicted: MACRO / UK CPI inflation, Office for National Statistics, petrol prices, diesel prices — UK CPI inflation was 3.5% in the year to September 2026, up from 3.1% the previous month and well above the Bank's 2% target, with the ONS blaming sharp rises in petrol and diesel prices.
+  - Gold: MACRO / UK inflation — UK CPI inflation rose to 3.5% in the year to September 2026 from 3.1% the previous month, remained well above the Bank of England's 2% target, and was expected to increase further.
+  - Different fields: subjects, assertion wording, direction, metrics
+- article-010: candidate (assertion similarity 0.52)
+  - Predicted: MACRO / European Central Bank, eurozone interest rates — The ECB raised rates to 2.25% in June 2026 in reaction to the Iran war and raised them again to 2.5% in September.
+  - Gold: MACRO / European Central Bank — The European Central Bank raised its main rate to 2.25% in June 2026 and to 2.5% in September in response to the Iran war.
+  - Different fields: subjects, assertion wording, direction, metrics
+- article-010: candidate (assertion similarity 0.80)
+  - Predicted: MARKET_MOVE / UK mortgage rates, two-year fixed mortgage, five-year fixed mortgage, tracker mortgage, Moneyfacts — As of 4 November the average two-year fixed residential mortgage rate was 5.96%, the average five-year rate was 5.99% and the average two-year tracker rate was 4.67%.
+  - Gold: MACRO / UK mortgage rates — As of 4 November, average UK two-year and five-year fixed residential mortgage rates were 5.96% and 5.99%, respectively, while the average two-year tracker rate was 4.67%.
+  - Different fields: type, subjects, assertion wording, metrics
+- article-010: candidate (assertion similarity 0.53)
+  - Predicted: MARKET_MOVE / UK savings rates, easy access savings account, cash ISA, Moneyfacts — As of 4 November the average easy access savings rate on a £10,000 balance was 2.58%, the average easy access cash ISA rate was 2.79% and the average one-year fixed rate was 4.48%.
+  - Gold: MACRO / UK savings rates — As of 4 November, Moneyfacts reported average rates of 2.58% for an easy-access savings account based on a £10,000 balance, 2.79% for an easy-access cash ISA and 4.48% for customers prepared to lock their money away for a year.
+  - Different fields: type, subjects, assertion wording, metrics
+- article-010: candidate (assertion similarity 0.76)
+  - Predicted: MARKET_MOVE / oil prices, energy — Oil prices rose sharply due to disruption to supplies in the region, dropped back when ceasefires were agreed, and rose again when the US and Iran resumed attacks in the Strait of Hormuz in July.
+  - Gold: MACRO / Oil prices, UK energy prices — Oil prices initially rose sharply because of disruption to regional supplies, dropped back when ceasefires were agreed, rose again when the US and Iran resumed attacks in the Strait of Hormuz in July, and have risen again recently.
+  - Different fields: type, subjects, assertion wording, direction, cause
+- article-010: candidate (assertion similarity 0.57)
+  - Predicted: MACRO / UK household energy bills, energy price cap — UK household energy bills rose after the increases in the price cap in July and October, while global oil prices have risen again recently.
+  - Gold: MACRO / Oil prices, UK energy prices — UK household energy bills rose following increases in the energy price cap in July and October.
+  - Different fields: region, subjects, assertion wording, direction
+- article-010: candidate (assertion similarity 0.78)
+  - Predicted: MACRO / UK fixed-rate mortgages, mortgage refinancing, borrowing costs — About 800,000 fixed-rate mortgages with an interest rate of 3% or below are expected to expire every year on average until the end of 2027, with borrowing costs for those customers likely to rise sharply.
+  - Gold: MACRO / UK mortgage market — About 800,000 UK fixed-rate mortgages with interest rates of 3% or below are expected to expire each year on average until the end of 2027, and borrowing costs for customers coming off those deals are likely to rise sharply.
+  - Different fields: subjects, assertion wording, direction, metrics
+- article-011: candidate (assertion similarity 0.49)
+  - Predicted: MARKET_MOVE / energy costs, gas prices, Freedom Leisure, leisure industry — Energy costs at the leisure centre have more than doubled in recent years despite efforts to cut consumption, and gas prices rose by more than 50% over the second half of the year.
+  - Gold: COMPANY / Freedom Leisure, Perdiswell Leisure Centre — Freedom Leisure said staffing and energy bills were rising faster than income; a report said energy costs had more than doubled in recent years despite efforts to cut consumption, while chief operating officer Matt Wickham cited gas prices rising by more than 50% over the second half of the year and minimum wages increasing year-on-year.
+  - Different fields: type, subjects, assertion wording, direction, metrics
+- article-015: candidate (assertion similarity 0.55)
+  - Predicted: MARKET_MOVE / financial markets, Trump, Iran war, US midterm elections — Trump's concession of the midterm result and acknowledgment of the Iran war's impact were taken as positive in markets.
+  - Gold: MACRO / US Congress, US economy — Markets initially dropped in early Asian trading overnight but rallied as investors weighed the midterm results; Trump's concession and acknowledgment of the Iran war's impact were taken as a positive by markets.
+  - Different fields: type, region, subjects, assertion wording, direction, cause
+- article-015: candidate (assertion similarity 0.72)
+  - Predicted: MACRO / global inflation, Iran war, Strait of Hormuz, energy prices — The US-Israeli invasion of Iran and closure of the Strait of Hormuz reignited global inflationary pressures amid a major energy price shock.
+  - Gold: MACRO / Global inflation, Iran war — The US-Israeli invasion of Iran and the resulting closure of the critical Strait of Hormuz reignited global inflationary pressures amid the biggest energy price shock of the modern age.
+  - Different fields: subjects, assertion wording, direction
+- article-015: candidate (assertion similarity 0.89)
+  - Predicted: MACRO / global inflation, IMF, energy-importing countries — The IMF expects global headline inflation to rise to 4.7% this year, with energy-importing countries hardest hit.
+  - Gold: MACRO / Global inflation — The IMF expected global headline inflation to rise to 4.7% this year, with energy-importing countries hardest hit.
+  - Different fields: subjects, assertion wording, direction
+- article-015: candidate (assertion similarity 0.63)
+  - Predicted: MACRO / Bank of England, European Central Bank, interest rates, borrowing costs — The Bank of England and European Central Bank are both expected to raise borrowing costs.
+  - Gold: MACRO / Bank of England, European Central Bank — The Bank of England was expected to raise rates on Thursday and the European Central Bank was also expected to raise borrowing costs.
+  - Different fields: subjects, assertion wording, direction
+- article-015: candidate (assertion similarity 0.77)
+  - Predicted: MACRO / government borrowing costs, public debt, Iran war, inflation, interest rates — Higher inflation and interest rates triggered by the Iran war have driven up borrowing costs and pressured countries with high public debt.
+  - Gold: MACRO / Global inflation, Iran war — Higher inflation and interest rates triggered by the Iran war have driven up borrowing costs, adding pressure on countries with high levels of public debt.
+  - Different fields: subjects, assertion wording, direction
+- article-015: candidate (assertion similarity 0.47)
+  - Predicted: MACRO / Federal Reserve governors, Congress, public appointments, Republicans — After losing Congress, Republicans will lack the votes to confirm new appointments to critical public bodies including Fed governors.
+  - Gold: MACRO / US Congress, US economy — After losing control of Congress, Republicans will lack the votes to confirm new appointments to critical public bodies, including new Fed governors, although Trump could still use veto powers that can be overturned only if two-thirds of both chambers agree.
+  - Different fields: subjects, assertion wording
+- article-015: candidate (assertion similarity 0.45)
+  - Predicted: MACRO / US economic growth, trade policy, immigration, inflation, Middle East — Analysts say political turbulence and presidential actions on trade and immigration could put US growth at risk.
+  - Gold: MACRO / US Congress, US economy — Analysts said political turbulence and presidential actions on trade and immigration could put US growth at risk, with inflation and, most importantly, prospects for de-escalation in the Middle East the main factors to watch.
+  - Different fields: subjects, assertion wording
+- article-015: candidate (assertion similarity 0.57)
+  - Predicted: SECTOR / AI regulation, datacentres, US stock market, Democrats — Traders expect Democrats to take a tougher line on AI regulation and datacentre rollout, raising questions over a stock-market growth driver.
+  - Gold: MACRO / US AI regulation, Data centers — Traders expected Democrats to take a tougher line on AI regulation and the datacentre rollout, raising questions over a driver of stock-market growth, while investors were wary that a Democratic AI clampdown could hit US investment and growth.
+  - Different fields: type, subjects, assertion wording
+- article-015: candidate (assertion similarity 0.68)
+  - Predicted: MACRO / US economic growth, IMF, Iran war, AI investment — The IMF forecast that US growth would remain stable at 2.3% this year and next despite risks from the Iran war and AI investment uncertainty.
+  - Gold: MACRO / US Congress, US economy — As recently as last month, the IMF forecast that US growth would remain stable at 2.3% this year and next, despite heightened risks to activity from the Iran war and the uncertain path for AI investment.
+  - Different fields: subjects, assertion wording, direction
+- article-015: candidate (assertion similarity 0.79)
+  - Predicted: MACRO / US economic growth, Berenberg, political gridlock, AI, immigration — Berenberg analysts said US growth could slow to about 1.5% in 2028 amid political gridlock, an AI slowdown and an immigration crackdown, reducing its contribution to global growth.
+  - Gold: MACRO / US economic growth — Berenberg analysts said US growth could slow to about 1.5% in 2028 amid political gridlock, an AI slowdown, and Trump’s immigration crackdown.
+  - Different fields: subjects, assertion wording, direction
+- article-016: candidate (assertion similarity 0.53)
+  - Predicted: SECTOR / Made in Europe, Industrial Accelerator Act, European Commission, public procurement, European industry — The European Commission's proposed Industrial Accelerator Act, known as Made in Europe, uses public procurement rules to insulate continental industries from what many EU leaders consider unfair overseas competition, chiefly from China.
+  - Gold: MACRO / European Union, Industrial policy — The European Commission’s proposed Industrial Accelerator Act, commonly called ‘Made in Europe’, mobilises public procurement to insulate continental industries from what many EU political leaders see as unfair overseas competition, chiefly from China; its essential purpose would be to benefit single-market enterprises to the deliberate disadvantage of outsiders, including Brexit Britain.
+  - Different fields: type, subjects, assertion wording
+- article-017: candidate (assertion similarity 0.53)
+  - Predicted: MACRO / US economy, inflation, unemployment — US inflation is not out of control, the country is not in a depression or recession, and unemployment remains quite low.
+  - Gold: MACRO / US politics, Technology companies — The author said Americans were unhappy with high prices, but inflation was not out of control, the country was not in a depression or recession, and unemployment remained quite low.
+  - Different fields: subjects, assertion wording
+- article-018: candidate (assertion similarity 0.47)
+  - Predicted: SECTOR / smart glasses, wearable technology, UK government — The UK government is considering restricting the sale and use of smart glasses in certain settings and to certain users over concerns about surreptitious filming.
+  - Gold: SECTOR / Smart glasses, Wearable technology — The UK government was considering restricting smart glasses in certain settings and their sale to certain users amid concerns that the technology was being used to surreptitiously film women.
+  - Different fields: subjects, assertion wording
+- article-019: candidate (assertion similarity 0.38)
+  - Predicted: COMPANY / LIV Golf, BC Partners, BC Partners Credit, golf — LIV Golf's attempt to relaunch after filing for bankruptcy collapsed after lead investor BC Partners walked away, according to reports.
+  - Gold: COMPANY / LIV Golf, BC Partners — LIV Golf’s attempt to relaunch after filing for bankruptcy collapsed following the withdrawal of new lead investor BC Partners, according to reports on Wednesday. The Financial Times and the Athletic, citing anonymous sources, reported that BC Partners walked away after struggling to convince several star players to commit fully to the league, and LIV was expected to have its remaining assets liquidated.
+  - Different fields: subjects, assertion wording, direction
+- article-019: candidate (assertion similarity 0.67)
+  - Predicted: SECTOR / DP World Tour, LIV Golf, Jon Rahm — The DP World Tour reversed its policy of allowing golfers to appear in events on both tours, forcing players such as Rahm to choose.
+  - Gold: SECTOR / Professional golf, LIV Golf — The DP World Tour complicated LIV’s relaunch by reversing its policy of allowing golfers to appear in events on both tours, instead forcing players such as Jon Rahm to choose between them.
+  - Different fields: region, subjects, assertion wording
+- article-020: candidate (assertion similarity 0.54)
+  - Predicted: MARKET_MOVE / UK retail parks, UK high streets, commercial real estate — At the end of 2025, only 4.8% of retail park lots in Britain were vacant, the lowest on record, while UK high street vacancy rates were 13%.
+  - Gold: SECTOR / UK retail property, Retail parks — Knight Frank reported that 4.8% of retail-park lots in Britain were vacant by the end of 2025, the lowest level on record; Savills separately reported a 13% vacancy rate for UK high streets.
+  - Different fields: type, subjects, assertion wording, direction, cause, metrics
+- article-020: candidate (assertion similarity 0.48)
+  - Predicted: SECTOR / Rotherham town centre, retail vacancy — About 70 retail units in Rotherham town centre, 24% overall, are vacant, far higher than the national average.
+  - Gold: SECTOR / Rotherham retail — About 70 retail units, or 24% of units, were vacant in Rotherham town centre.
+  - Different fields: subjects, assertion wording
+- article-020: candidate (assertion similarity 0.64)
+  - Predicted: MACRO / UK high streets, UK retail — In 2024, 13,479 shops across the UK closed their doors.
+  - Gold: SECTOR / UK retail — A total of 13,479 shops closed across the UK in 2024.
+  - Different fields: type, subjects, assertion wording, metrics
+- article-020: candidate (assertion similarity 0.56)
+  - Predicted: COMPANY / Sainsbury’s, Argos — Sainsbury’s has closed 420 Argos high-street shops since 2020 and shifted them inside its larger stores.
+  - Gold: COMPANY / Sainsbury’s, Argos — Sainsbury’s had closed 420 Argos high-street shops since 2020 after acquiring the company’s parent, moving the shops inside its larger stores.
+  - Different fields: assertion wording, direction, metrics
+- article-020: candidate (assertion similarity 0.47)
+  - Predicted: MACRO / UK high streets, Andy Burnham — Andy Burnham announced £210m in funding to regenerate down-on-their-luck high streets.
+  - Gold: MACRO / UK high streets, Public funding — Last month, Andy Burnham announced £210 million in funding to regenerate struggling high streets.
+  - Different fields: subjects, assertion wording
+- article-020: candidate (assertion similarity 0.91)
+  - Predicted: SECTOR / UK out-of-town retail parks — The number of out-of-town retail parks in the UK rose from one in 1981 to 90 in 1988 and 385 by the end of 1996.
+  - Gold: SECTOR / UK retail, Retail parks — The number of out-of-town retail parks in the UK rose from one in 1981 to 90 in 1988 and 385 at the end of 1996.
+  - Different fields: subjects, assertion wording, direction, metrics
+- article-022: candidate (assertion similarity 0.33)
+  - Predicted: COMPANY / Space Forge, semiconductors, space manufacturing — Cardiff-based Space Forge is pursuing a hybrid approach in which semiconductor crystals grown in space are returned to Earth as seed wafers, and its ForgeStar-1 craft has demonstrated some needed processes though no finished material has yet been returned.
+  - Gold: COMPANY / Space Forge, Semiconductors — Space Forge had demonstrated some processes needed to manufacture semiconductor seed wafers in orbit, but had not yet produced and returned a finished material; it hoped to demonstrate the full process before 2030.
+  - Different fields: subjects, assertion wording, metrics
+- article-022: candidate (assertion similarity 0.72)
+  - Predicted: COMPANY / BioOrbit, International Space Station, cancer drugs — UK-based BioOrbit recently sent a microwave-sized laboratory to the International Space Station as a step towards producing self-injected cancer drugs.
+  - Gold: COMPANY / BioOrbit, Pharmaceutical manufacturing — UK-based BioOrbit recently sent a microwave-sized laboratory to the ISS as a step towards the production of self-injected cancer drugs.
+  - Different fields: subjects, assertion wording
+- article-022: candidate (assertion similarity 0.83)
+  - Predicted: MACRO / MHRA, medicines regulation, space manufacturing — The UK's Medicines and Healthcare products Regulatory Agency is expected to publish a plan later this year clarifying how existing medicines regulations apply to drugs manufactured in orbit.
+  - Gold: MACRO / UK Medicines and Healthcare products Regulatory Agency, Space pharmaceuticals — Later in the year, the UK’s Medicines and Healthcare products Regulatory Agency (MHRA) was expected to publish a plan clarifying how existing medicines regulations would apply to drugs manufactured in orbit.
+  - Different fields: subjects, assertion wording
+- article-025: candidate (assertion similarity 0.73)
+  - Predicted: MACRO / tax cuts, OBBBA, tax deductions, US Congress — OBBBA made Trump's 2017 tax cuts permanent and added temporary deductions for tip income, overtime earnings, seniors and auto loan interest that expire after 2028 without extension.
+  - Gold: MACRO / US tax policy — OBBBA made Trump's 2017 tax cuts permanent and added temporary tax breaks, including deductions for tip income, overtime earnings, seniors and auto-loan interest that will expire after 2028 without an extension; Democrats may support extending those provisions.
+  - Different fields: subjects, assertion wording, metrics
+- article-025: candidate (assertion similarity 0.48)
+  - Predicted: MACRO / student loans, Public Service Loan Forgiveness, Education Department, US Congress — With Democrats in control of Congress, they are likely to hold hearings and subpoena Trump officials over student loan policies, including pressing the Education Department to fix Public Service Loan Forgiveness.
+  - Gold: MACRO / Federal student loans — Mark Kantrowitz said Democrats are likely to hold hearings and subpoena Trump officials over student-loan policies, and one priority may be pressing the Education Department to fix Public Service Loan Forgiveness; over the summer, Trump officials reassessed repayment timelines, delaying some borrowers' forgiveness dates by years.
+  - Different fields: subjects, assertion wording
+- article-025: candidate (assertion similarity 0.53)
+  - Predicted: MACRO / student loan interest rates, federal student loans, Donald Trump, US Congress — Trump has said he may support legislation capping federal student loan interest rates, a proposal that could give Democrats common ground.
+  - Gold: MACRO / Federal student loans — Trump has said he may support legislation capping federal student-loan interest rates, potentially giving Democrats common ground in their effort to ease borrowers' costs.
+  - Different fields: subjects, assertion wording
+- article-025: candidate (assertion similarity 0.45)
+  - Predicted: MARKET_MOVE / 10-year Treasury yield, mortgage rates, inflation — The 10-year Treasury yield remains higher than it was before the Iran war, due at least partly to inflation concerns eroding bond values.
+  - Gold: MACRO / US housing market, US Congress — Lawmakers generally have little direct impact on market-determined home prices or mortgage rates; the 10-year Treasury yield influences mortgage rates and remains higher than before the Iran war, due at least partly to concerns about inflation eroding the bonds' value.
+  - Different fields: type, subjects, assertion wording, direction, cause
+- article-025: candidate (assertion similarity 0.73)
+  - Predicted: SECTOR / housing affordability, first-time homebuyers, Democratic Party, Desjardins — Housing affordability was a key election issue, and Democrats will likely explore relief measures such as help for first-time homebuyers, according to a Desjardins analysis.
+  - Gold: MACRO / US housing market, US Congress — According to an Oct. 30 analysis by Canadian financial services company Desjardins, housing affordability was a key election issue and Democrats will likely explore relief measures, such as measures to help first-time homebuyers.
+  - Different fields: type, subjects, assertion wording, metrics
+- article-025: candidate (assertion similarity 0.66)
+  - Predicted: SECTOR / housing market, housing supply, labor market, bond market, geopolitical risk — Jumpstarting the housing market relies on a calmer geopolitical environment and bond market in the short run, plus more housing supply and a more dynamic labor market in the long run.
+  - Gold: MACRO / US housing market, US Congress — Realtor.com senior economist Jake Krimmel said jumpstarting the housing market requires a calmer geopolitical environment and bond market in the short run, plus more housing supply and a more dynamic labor market in the long run.
+  - Different fields: type, subjects, assertion wording
+- article-025: candidate (assertion similarity 0.49)
+  - Predicted: MACRO / Social Security, Old-Age and Survivors Insurance Trust Fund, retirement benefits, US Congress — Social Security trustees project the Old-Age and Survivors Insurance Trust Fund may be depleted in Q4 2032, and without congressional action benefits could be cut 22% across the board.
+  - Gold: MACRO / Social Security — Trustees projected that the Social Security trust fund could be depleted in the fourth quarter of 2032, potentially leading to a 22% across-the-board benefit cut without congressional action.
+  - Different fields: subjects, assertion wording
+- article-025: candidate (assertion similarity 0.56)
+  - Predicted: MACRO / SECURE 3.0, retirement plans, 401(k), US Congress — A potential SECURE 3.0 bill could help expand workers' access to workplace retirement plans such as 401(k)s.
+  - Gold: MACRO / US Congress, US policy — Experts said a potential SECURE 3.0 bill, following bipartisan retirement-savings laws passed in 2019 and 2022, could expand workers' access to workplace retirement plans such as 401(k)s, among other reforms.
+  - Different fields: subjects, assertion wording, metrics
+- article-025: candidate (assertion similarity 0.60)
+  - Predicted: SECTOR / cryptocurrency regulation, SEC, CFTC — The SEC and CFTC can continue developing crypto-friendly rules without Congress, but those rules are easier for a future administration to reverse than legislation.
+  - Gold: MACRO / Digital-asset regulation — Marcel Miu said the SEC and CFTC can continue developing crypto-friendly rules without Congress, but those rules are easier for a future administration to reverse than legislation; he advised investors to size crypto investments as if the rules could change repeatedly over the coming years.
+  - Different fields: type, subjects, assertion wording
+- article-025: candidate (assertion similarity 0.56)
+  - Predicted: MARKET_MOVE / oil prices, Iran war, crude oil — Oil prices fell on Wednesday on hopes that the election outcome will push Trump to make a deal to end the Iran war.
+  - Gold: MACRO / Iran war, US inflation — Experts said the Iran war caused oil and refined-fuel prices to surge, feeding higher prices across the U.S. economy; oil prices fell Wednesday on hopes that the election outcome would push Trump to make a deal to end the war.
+  - Different fields: type, region, subjects, assertion wording, direction, cause
+- article-025: candidate (assertion similarity 0.95)
+  - Predicted: MACRO / inflation, Iran war, oil prices — The Brookings Institution's Aaron Klein said ending the war in Iran would be the biggest policy lever for reducing inflation.
+  - Gold: MACRO / Iran war, US inflation — The Brookings Institution's Klein said ending the war in Iran would be the biggest policy lever for reducing inflation.
+  - Different fields: region, subjects, assertion wording, direction
+- article-026: candidate (assertion similarity 0.33)
+  - Predicted: MARKET_MOVE / CVS Health, CVS shares — CVS shares dropped about 12% as Wall Street appeared more pessimistic about the company's split announcement.
+  - Gold: MARKET_MOVE / CVS Health — CVS shares fell about 12% after the company announced its planned split.
+  - Different fields: subjects, assertion wording, cause, metrics
+- article-027: candidate (assertion similarity 0.50)
+  - Predicted: MARKET_MOVE / Figma — Figma shares fell 7% in extended trading after the company reported third-quarter results and guidance that surpassed Wall Street's predictions.
+  - Gold: MARKET_MOVE / Figma — Figma shares fell 7% in extended trading after its third-quarter results and guidance beat analysts’ expectations.
+  - Different fields: assertion wording, cause, metrics
+- article-027: candidate (assertion similarity 0.25)
+  - Predicted: COMPANY / Figma — Figma's 12% adjusted operating margin exceeded the 6.1% analyst consensus.
+  - Gold: COMPANY / Figma — Figma’s quarterly revenue grew about 43% year over year, its adjusted operating margin was 12% versus a 6.1% consensus, and its net loss narrowed to $81.3 million from $1.10 billion a year earlier.
+  - Different fields: assertion wording, direction, metrics
+- article-027: candidate (assertion similarity 0.26)
+  - Predicted: COMPANY / Figma — Figma sees fourth-quarter revenue growth slowing to about 33%, while analysts predicted 28% growth.
+  - Gold: COMPANY / Figma — Figma lifted its full-year forecast to an 11% operating margin from 9% as of August and to $1.497 billion-$1.499 billion in revenue from $1.463 billion-$1.467 billion; LSEG analysts were looking for $1.471 billion in 2026 revenue. Figma also forecast fourth-quarter revenue growth slowing to about 33%, versus the 28% growth predicted by analysts polled by LSEG.
+  - Different fields: assertion wording, direction, metrics
+- article-027: candidate (assertion similarity 0.74)
+  - Predicted: COMPANY / Canva, design software — Canva said it would cut 22% of its employees, a day before Figma's announcement.
+  - Gold: COMPANY / Canva — Design software startup Canva said it would cut 22% of its employees, one day before Figma's announcement.
+  - Different fields: subjects, assertion wording, direction
+- article-027: candidate (assertion similarity 0.88)
+  - Predicted: SECTOR / software, AI — Across much of software, AI panic has largely subsided as incumbents have posted persistent growth.
+  - Gold: SECTOR / Software sector, Artificial intelligence — Across much of the software sector, AI panic has largely subsided as incumbents have posted persistent growth.
+  - Different fields: region, subjects, assertion wording
+- article-027: candidate (assertion similarity 0.67)
+  - Predicted: COMPANY / Figma, AI — The share of work performed by Figma's own AI model doubled.
+  - Gold: COMPANY / Figma — The share of work performed by Figma's own AI model doubled, and the rate of people undoing AI-generated work fell.
+  - Different fields: subjects, assertion wording, direction
+- article-027: candidate (assertion similarity 0.40)
+  - Predicted: COMPANY / Figma, cybersecurity — Figma said clients are not asking it to become a security vendor, but it must scrutinize the security of all its vendors.
+  - Gold: COMPANY / Figma, Cybersecurity — Figma co-founder and CEO Dylan Field said the company is increasing its focus on cybersecurity and must scrutinize the security of all its vendors. Clients are not asking Figma to become a security vendor; in recent months, AI agents have infiltrated systems at Hugging Face and other companies.
+  - Different fields: assertion wording
+- article-028: candidate (assertion similarity 0.31)
+  - Predicted: COMPANY / E.l.f. Beauty, cosmetics, beauty — E.l.f. Beauty reported a 51% increase in net sales in its second fiscal quarter, marking its 31st consecutive quarter of net sales growth.
+  - Gold: COMPANY / E.l.f. Beauty — E.l.f. Beauty beat Wall Street expectations in its second fiscal quarter as net sales rose 51% to $520.8 million, its 31st consecutive quarter of net sales growth; it attributed the streak to strong portfolio performance and said the revenue increase was driven by retail and e-commerce channels across the U.S. and internationally, with every brand contributing strong growth.
+  - Different fields: subjects, assertion wording, direction, metrics
+- article-028: candidate (assertion similarity 0.27)
+  - Predicted: COMPANY / E.l.f. Beauty, international business — E.l.f. Beauty saw significant growth in its international channels, with business up 165%.
+  - Gold: COMPANY / E.l.f. Beauty — E.l.f.’s international business grew 165%; the company said about 25% of its business was outside the US.
+  - Different fields: subjects, assertion wording, direction
+- article-028: candidate (assertion similarity 0.45)
+  - Predicted: COMPANY / E.l.f. Beauty, gross margin, tariff refunds — E.l.f. Beauty said its gross margin increased 1.6% during the quarter, including a 0.3% benefit from tariff refunds, and it expects around $55 million in yearly tariff refunds.
+  - Gold: COMPANY / E.l.f. Beauty, Tariffs — E.l.f. said gross margin increased 1.6% during the quarter, including a 0.3% benefit from tariff refunds; it expected a yearly refund total of about $55 million, Amin previously said the company planned to fully reinvest that money in pricing and marketing, and the company lowered prices by $1 on about 10% of its units because of the tariff benefits, which Amin said was producing great unit momentum.
+  - Different fields: subjects, assertion wording, direction, metrics
+- article-028: candidate (assertion similarity 0.65)
+  - Predicted: COMPANY / E.l.f. Beauty, holiday season — E.l.f. Beauty's CEO said the company is very bullish on the holiday season and expects high sales through the end of the year.
+  - Gold: COMPANY / E.l.f. Beauty — Amin said E.l.f. was 'very bullish' on the holiday season and expected high sales through the end of the year.
+  - Different fields: subjects, assertion wording, direction
+- article-029: candidate (assertion similarity 0.55)
+  - Predicted: MARKET_MOVE / Qualcomm, QCOM, stock — Qualcomm shares fell 7% in extended trading after its earnings forecast came in lighter than expected.
+  - Gold: MARKET_MOVE / Qualcomm — Qualcomm shares fell 7% in extended trading after its earnings forecast came in below expectations despite quarterly results beating estimates.
+  - Different fields: subjects, assertion wording, cause
+- article-029: candidate (assertion similarity 1.00)
+  - Predicted: COMPANY / Qualcomm, QCOM, revenue — Qualcomm's adjusted company revenue fell 7% from a year earlier.
+  - Gold: COMPANY / Qualcomm — Qualcomm's adjusted company revenue fell 7% from a year earlier.
+  - Different fields: subjects, direction
+- article-029: candidate (assertion similarity 0.65)
+  - Predicted: COMPANY / Qualcomm, handset chips, smartphones — Qualcomm's handset chip sales fell 26% to $5.14 billion, trailing a StreetAccount estimate of $5.21 billion.
+  - Gold: COMPANY / Qualcomm, Smartphone chips — Qualcomm raised prices in September, but handset chip sales still fell 26% to $5.14 billion, trailing StreetAccount's $5.21 billion estimate.
+  - Different fields: subjects, assertion wording, direction, metrics
+- article-029: candidate (assertion similarity 0.73)
+  - Predicted: SECTOR / smartphone market, handset makers, memory costs — Rising memory costs are forcing handset makers to raise prices, hurting smartphone demand.
+  - Gold: SECTOR / Handset market — Rising memory costs were forcing handset makers to raise prices and hurting demand.
+  - Different fields: subjects, assertion wording, direction
+- article-029: candidate (assertion similarity 0.67)
+  - Predicted: SECTOR / handset market, smartphones — Qualcomm predicts the handset market will be flat in 2027.
+  - Gold: SECTOR / Handset market — Qualcomm predicted the handset market would be flat in 2027.
+  - Different fields: subjects, assertion wording, direction
+- article-029: candidate (assertion similarity 0.59)
+  - Predicted: COMPANY / Qualcomm, automotive chips — Qualcomm's automotive revenue soared 89% on an annual basis to $1.99 billion, beating StreetAccount expectations of $1.66 billion.
+  - Gold: COMPANY / Qualcomm, Automotive chips — Qualcomm automotive revenue rose 89% year over year to $1.99 billion, beating StreetAccount expectations of $1.66 billion.
+  - Different fields: assertion wording, direction
+- article-029: candidate (assertion similarity 0.35)
+  - Predicted: COMPANY / Qualcomm, Internet of things, IoT — Qualcomm's IoT revenue increased 4% from a year earlier to $1.88 billion, slightly higher than estimates.
+  - Gold: COMPANY / Qualcomm, Internet of Things — Qualcomm’s Internet of Things revenue rose 4% year over year to $1.88 billion, slightly above estimates; the company also announced a technology deal with SpaceX’s cellular buildout.
+  - Different fields: subjects, assertion wording, direction
+- article-029: candidate (assertion similarity 0.39)
+  - Predicted: COMPANY / Qualcomm, QTL, licensing — Qualcomm's QTL revenue sank 7% to $1.3 billion, in line with a StreetAccount estimate.
+  - Gold: COMPANY / Qualcomm, QTL licensing — Qualcomm's QTL revenue fell 7% to $1.3 billion, in line with StreetAccount's estimate; it renewed licensing agreements with Apple, Huawei, and Transsion during the quarter, and Amon said QTL would maintain its scale going forward.
+  - Different fields: subjects, assertion wording, direction
+- article-030: candidate (assertion similarity 0.27)
+  - Predicted: COMPANY / Ueno Bank, Paraguay banking sector — Ueno Bank immediately suspended all its services following the Central Bank's decision to close the entity.
+  - Gold: MACRO / Paraguay, Ueno Bank — Paraguay’s Central Bank took over Ueno Bank after its solvency ratio fell below half the legal minimum, froze its assets and liabilities, and the bank suspended services.
+  - Different fields: type, subjects, assertion wording, metrics
+- article-030: candidate (assertion similarity 0.71)
+  - Predicted: COMPANY / Paraguay Deposit Guarantee Fund, Ueno Bank depositors — Paraguay's Deposit Guarantee Fund covers savings of up to 75 minimum wages, about 228 million guaraníes or roughly US$38,200 per person, with larger balances awaiting the Superintendency of Banks' final accounting.
+  - Gold: MACRO / Paraguay Deposit Guarantee Fund — Paraguay’s Deposit Guarantee Fund covered savings up to 75 minimum wages, about 228 million guaraníes or roughly $38,200 per person; larger balances awaited final accounting.
+  - Different fields: type, subjects, assertion wording, metrics
+- article-030: candidate (assertion similarity 0.72)
+  - Predicted: MACRO / Paraguay financial system, Central Bank of Paraguay — Central Bank President Carlos Carvallo described the takeover as an isolated, one-off event and said Paraguay's financial system remains sound and healthy.
+  - Gold: MACRO / Paraguay banking system — Paraguay’s Central Bank president described Ueno’s takeover as an isolated event and said the financial system remained sound and healthy.
+  - Different fields: subjects, assertion wording
+- article-030: candidate (assertion similarity 0.45)
+  - Predicted: COMPANY / Ueno Bank, Central Bank of Paraguay — The takeover followed months of investigation that revealed loans to companies linked to Ueno Bank's owners, and the Association of Banks of Paraguay had asked the Central Bank to report on solvency of institutions in merger processes.
+  - Gold: MACRO / Paraguay, Central Bank governance — On October 18, the Association of Banks of Paraguay asked the Central Bank to report on the solvency of institutions that benefited from facilities in merger processes and warned about an unidentified bank’s credit exposure to companies in its own group.
+  - Different fields: type, subjects, assertion wording, metrics
+- article-030: candidate (assertion similarity 0.47)
+  - Predicted: COMPANY / Ueno Bank, Central Bank of Paraguay, Carlos Carvallo, Miguel Vázquez — Carvallo, who ran Ueno Bank before leading the Central Bank, said he signed his resignation while remaining in office until the resolution is complete, and several Ueno executives including president Miguel Vázquez were detained.
+  - Gold: MACRO / Paraguay, Central Bank governance — Central Bank President Carlos Carvallo, who ran Ueno Bank before Peña appointed him to head the Central Bank in 2023, said he had signed his resignation, although he will remain in office until the bank’s resolution is complete.
+  - Different fields: type, subjects, assertion wording, metrics
+- article-030: candidate (assertion similarity 0.59)
+  - Predicted: MACRO / Paraguay politics, Colorado Party, Authentic Radical Liberal Party, Santiago Peña — Vice President Pedro Alliana paused his bid for the ruling Colorado Party's presidential nomination, while the opposition Authentic Radical Liberal Party said it would push for impeachment proceedings against Peña and Alliana.
+  - Gold: MACRO / Paraguay, Central Bank governance — The opposition Authentic Radical Liberal Party said it would push for impeachment proceedings against Peña and Alliana.
+  - Different fields: subjects, assertion wording
+- article-031: candidate (assertion similarity 0.86)
+  - Predicted: MARKET_MOVE / gold — Gold rose more than 2% to above US$4,000 an ounce as markets assessed the Democratic victory in the midterm elections.
+  - Gold: MARKET_MOVE / Gold — Gold rose more than 2% to above $4,000 an ounce as markets assessed the Democratic victory in the US midterms.
+  - Different fields: assertion wording, cause, metrics
+- article-031: candidate (assertion similarity 0.50)
+  - Predicted: MARKET_MOVE / 10-year US Treasury note, US Treasury yields — The yield on the benchmark 10-year US Treasury note fell below 4.95%.
+  - Gold: MARKET_MOVE / US 10-year Treasury yield, Wall Street index futures — The 10-year US Treasury yield fell below 4.95%, while Wall Street index futures were mixed.
+  - Different fields: subjects, assertion wording, cause, metrics
+- article-031: candidate (assertion similarity 0.61)
+  - Predicted: MARKET_MOVE / sterling, GBP/USD — Sterling extended its winning streak to a sixth day above US$1.3450, ahead of an expected Bank of England rate rise on Thursday.
+  - Gold: MARKET_MOVE / Euro, British pound — The euro briefly rose above $1.1250, its highest in two weeks, before easing to $1.1230, while sterling extended its winning streak to a sixth day above $1.3450 ahead of an expected Bank of England rate rise on Thursday.
+  - Different fields: subjects, assertion wording, metrics
+- article-031: candidate (assertion similarity 0.58)
+  - Predicted: MARKET_MOVE / US dollar, Commerzbank — Commerzbank said dollar weakness could consolidate somewhat further in the coming hours because the dollar’s recent strength had benefited from equity-related capital inflows.
+  - Gold: MACRO / US midterm elections, Technology stocks — Commerzbank analysts warned that US equities, particularly the tech-heavy Nasdaq, were likely to come under pressure that day, and said dollar weakness could consolidate somewhat further in the coming hours because the dollar’s recent strength had benefited from equity-related capital inflows.
+  - Different fields: type, region, subjects, assertion wording, direction, cause
+
+## Unaligned predictions
+- article-001: MARKET_MOVE / S&P 500, Nasdaq Composite, US equities — US equities fell, with the S&P 500 dropping 0.8% and the Nasdaq Composite falling 1.1%, after two Fed officials said there was no hurry to cut rates.
+- article-006: MARKET_MOVE / WTI crude, oil — WTI gained 1.1% after OPEC+ agreed to extend voluntary production cuts through the first quarter of next year.
+- article-007: COMPANY / Nvidia, data-center, AI accelerators — Nvidia reported quarterly data-center revenue of $42 billion, above analyst estimates, and guided to further growth next quarter while saying AI accelerator demand remained supply constrained.
+- article-009: COMPANY / Canva, jobs — Canva announced a shake-up affecting 22% of its workers, with 1,271 people to lose jobs, relocate or change roles.
+- article-009: MARKET_MOVE / Canva, valuation, Blackbird Ventures, Airtree — Blackbird Ventures and Airtree reportedly downgraded Canva's valuation from A$60bn to about A$49bn.
+- article-010: MACRO / Federal Reserve, US interest rates, Kevin Warsh — The Federal Reserve raised rates for the first time in three years at its September meeting, taking them to 3.75%-4% from 3.5%-3.75%, which chair Kevin Warsh said was because inflation is too high.
+- article-010: MACRO / UK mortgage repayments, tracker mortgages, standard variable rate mortgages — For a typical tracker loan the cost would go up by about £31 a month if the Bank raises the base rate by 0.25 percentage points, while standard variable rate borrowers would typically see a £14 increase.
+- article-011: MARKET_MOVE / Perdiswell Leisure Centre, Freedom Leisure, leisure centre fees, gym and swim prices — Perdiswell Leisure Centre operators plan inflation-busting price increases from January, citing energy and staffing costs.
+- article-011: MACRO / UK inflation, inflation rate — The article states the UK's inflation rate is 3.6%, and the planned leisure centre price increases outstrip it.
+- article-015: MARKET_MOVE / Asian stock markets, US midterm elections, investors — Asian markets initially fell but rallied as investors assessed the US midterm results.
+- article-015: MARKET_MOVE / US diesel prices — US diesel prices surged to a record high in August.
+- article-015: MACRO / US headline inflation, US households — The US headline inflation rate has risen to 3.7%.
+- article-015: MARKET_MOVE / oil prices, Brent crude, Iran war, US midterm elections — Oil fell as much as 9% to below $100 a barrel and traded near $94, still above its prewar level of about $70.
+- article-015: MACRO / Federal Reserve, interest rates, borrowing costs, Trump — The US Federal Reserve increased borrowing costs for the first time since 2023 despite pressure from Trump.
+- article-015: MACRO / Federal Reserve, interest rates, investors — Investors anticipate at least one more rate increase from the Federal Reserve.
+- article-015: MACRO / US government shutdown, fiscal stimulus, borrowing, debt, Congress — Gridlock could block new tax and spending measures, limiting fiscal stimulus while also curbing further borrowing and debt.
+- article-015: MACRO / AI investment, UK economy, tech boom — AI investment has helped bolster the UK economy through spillovers from the tech boom.
+- article-015: SECTOR / AI rollout, tech industry, cyber risks, US stock market bubble — Tech industry leaders were cooling on AI rollout amid cyber-risk concerns, while some investors feared a US stock-market bubble.
+- article-016: MACRO / China trade surplus, European car manufacturers, European automotive sector — China's colossal trade surplus is causing panic among European car manufacturers.
+- article-016: MACRO / Donald Trump, US tariffs, global trading system — Donald Trump's capricious tariff wars are a further element in the fracturing of the globalised trading system.
+- article-016: MACRO / global trading system, industrial policy, protectionism, continental blocs — Industrial policy and protectionism on such a scale is a symptom of a once-globalised trading system fracturing into rivalry between continental blocs.
+- article-016: SECTOR / UK carmakers, UK industry, EU trade barriers, Britain — Without an accommodation with the Made in Europe regime, Britain's carmakers and other industries would face crippling new trade barriers.
+- article-017: MARKET_MOVE / gas prices, oil — The war in the Middle East caused gas prices to soar.
+- article-017: SECTOR / US corporations, corporate profits — Large US corporations have scored record profits while most Americans have had to pay more.
+- article-017: SECTOR / big oil, oil companies — The Middle East war is making big oil billions.
+- article-019: COMPANY / BC Partners, BC Partners Credit, LIV Golf — BC Partners decided to walk away after struggling to convince several star players to commit fully to the league going forward.
+- article-019: COMPANY / BC Partners Credit, LIV Golf — The new lead investor BC Partners Credit had pledged an initial funding commitment of a potential $300m.
+- article-019: COMPANY / Saudi Arabia Public Investment Fund, LIV Golf — Saudi Arabia's Public Investment Fund had poured an estimated $5bn into LIV Golf since 2022 before abruptly pulling the plug earlier this year.
+- article-019: COMPANY / LIV Golf, creditors — Bankruptcy filings showed LIV Golf owes between $500m and $1bn in estimated liabilities to at least 1,000 creditors, including star players.
+- article-019: COMPANY / LIV Golf, Jon Rahm, Bryson DeChambeau, Dustin Johnson — Rahm, DeChambeau and Dustin Johnson hold the largest unsecured claims against the tour, totalling more than $5m each.
+- article-019: SECTOR / DP World Tour, LIV Golf, Guy Kinnings — DP World Tour chief executive Guy Kinnings said he had a duty to protect the Tour against an entity that spent over $7bn with the aim of destroying the DP World Tour.
+- article-020: COMPANY / Yella Brick Road, Primark — Yella Brick Road owner Dannii Paston believes Primark’s relocation cost her the most business.
+- article-020: MACRO / Rotherham Council, town centre parking — In 2016 Rotherham Council cut long-stay parking charges from £6.50 to £3.50 a day and later introduced one hour of free weekday parking.
+- article-020: MACRO / UK car ownership, UK households — Car ownership rose from 52% of British households in 1971 to 60% a decade later and nearly three-quarters by 2022.
+- article-020: MACRO / Rotherham town centre, crime — In 2023, Rotherham town had 160 crimes per 1,000 people, 72% above the national average, and recent August data recorded 1,105 crimes in central Rotherham.
+- article-020: MACRO / Reform UK, UK high streets — Research by Power to Change found higher support for Reform UK in areas with run-down high streets that have high vacancy rates.
+- article-020: COMPANY / M&S, Rotherham — In 2019, John Healey scolded M&S for shutting its Parkgate branch about a decade after relocating from Rotherham town centre, which meant the retailer would disappear from the town for the first time in 125 years.
+- article-021: MARKET_MOVE / UK nightlife cloakroom fees, nightlife venues, consumer prices — The cost of storing a coat or bag at UK nightlife venues has risen from about £2 to more than £13 in some venues over the 2020s.
+- article-021: MACRO / UK consumer spending, nightlife spending, Night Time Industries Association — Average spending per head on a night out is rising from £20.95 in 2020 to £28.06 in 2026, according to the Night Time Industries Association, helped by price rises.
+- article-021: SECTOR / UK nightlife venues, locker systems, alcohol spending — With consumers spending less on alcohol, UK venues are using locker systems and cloakrooms as a way to recover some of that revenue.
+- article-022: COMPANY / Varda Space Industries, space manufacturing, pharmaceuticals — Varda Space Industries launched two capsules on 1 October and a third on 20 October, putting a record three re-entry vehicles in orbit simultaneously as it pursues space-based pharmaceutical manufacturing.
+- article-022: COMPANY / Varda Space Industries, space manufacturing — Varda plans to launch another seven missions in 2027 and a further 10 in 2028, having already returned several capsules from orbit.
+- article-022: SECTOR / International Space Station, commercial space stations, space manufacturing — The International Space Station has mainly served as a scientific test kitchen and is scheduled to be retired around 2030, with several companies developing commercial space stations to replace it.
+- article-022: SECTOR / space manufacturing, pharmaceuticals, semiconductors — Falling launch costs and more frequent commercial rocket flights are fuelling optimism that space manufacturing is approaching a turning point, though it will not be commercially viable for every application.
+- article-023: COMPANY / Binance, crypto exchange — Binance, the world’s biggest crypto exchange, had been hacked.
+- article-023: MACRO / North Korea, Binance, crypto exchange — North Korea is said to be behind the theft from the crypto exchange Binance.
+- article-025: MACRO / US Congress, Democratic Party, House of Representatives, Senate — Democrats won control of both the House of Representatives and Senate, which could make it easier for the party to advance legislation.
+- article-025: MACRO / federal budget deficit, US Treasury, fiscal policy — For fiscal year 2026, the federal budget deficit ballooned to nearly $2 trillion, according to the Treasury.
+- article-025: MACRO / child tax credit, standard deduction, income tax, Democratic Party, US Senate — Newly elected Democratic senators campaigned on expanding the child tax credit, and Senate Democrats have floated expanding the standard deduction and creating income tax exemptions for lower-earning Americans.
+- article-025: MACRO / credit card interest rates, credit card cap, TD Cowen, US Congress, Donald Trump — Trump promised a 10% credit card rate cap that a Democratic Congress might pursue, but TD Cowen expects any cap closer to 36% than 10%.
+- article-025: SECTOR / cryptocurrency regulation, Clarity Act, Commodity Futures Trading Commission, Securities and Exchange Commission, US Congress — The election results could threaten the Clarity Act, which passed the House 294-134 but failed a Senate procedural vote 49-50, and expert Lee Reiners said CLARITY is dead.
+- article-025: MARKET_MOVE / oil prices, gasoline, jet fuel, heating oil, diesel, US inflation — The Iran war has led oil prices and refined fuel prices to surge, trickling into higher prices across the U.S. economy.
+- article-026: COMPANY / CVS Health, operating cash flow — CVS expects to generate at least $15.5 billion in operating cash flow in 2026, a roughly 70% increase from $9.1 billion in 2024.
+- article-026: COMPANY / CVS retail pharmacy, Aetna — CVS's retail pharmacy business has become more consistently profitable while Aetna has improved its performance despite high Medicare Advantage medical costs.
+- article-026: COMPANY / CVS retail pharmacy segment, adjusted operating margins — CVS's retail pharmacy segment remains low-margin, with adjusted operating margins of roughly 4% to 5%.
+- article-026: COMPANY / CVS Health, Aetna — CVS spent roughly $70 billion to acquire Aetna in 2018.
+- article-026: COMPANY / CVS Health, earnings estimates — CVS has posted eight consecutive quarters of beating Wall Street earnings estimates and raised guidance several times over the last two years.
+- article-026: COMPANY / Caremark, pharmacy benefit managers — Caremark faces mounting scrutiny over PBM practices, including state-level legal and regulatory challenges.
+- article-027: COMPANY / Figma — Figma's third-quarter revenue grew about 43% year over year.
+- article-027: COMPANY / Figma — Figma's net loss narrowed to $81.3 million, or 15 cents per share, from a loss of $1.10 billion, or $2.72 per share, a year earlier.
+- article-027: MARKET_MOVE / Figma — Figma shares have come down about 41% so far in 2026.
+- article-027: MARKET_MOVE / S&P 500 — The S&P 500 index has gained 12% while Figma shares have come down about 41% so far in 2026.
+- article-027: COMPANY / Figma, AI credits — During the quarter, Figma started giving more AI credits to clients while maintaining prices.
+- article-027: COMPANY / Figma — Figma's finance chief said giving more AI credits could mean trading off near-term revenue to invest in customers and grow durably over the long term.
+- article-027: COMPANY / Figma, AI credits — Weekly users at organizations spending over $10,000 on Figma who used AI credits increased by almost 50% during the quarter.
+- article-027: COMPANY / Figma, AI — The rate of people undoing AI-generated work has fallen.
+- article-027: COMPANY / Figma, cybersecurity, AI agents, Hugging Face — Figma is increasing its focus on cybersecurity after AI agents infiltrated systems at Hugging Face and other companies.
+- article-028: COMPANY / E.l.f. Beauty, full-year guidance, cosmetics — E.l.f. Beauty raised its full fiscal-year guidance for net sales, adjusted EBITDA, adjusted earnings per share, and net income.
+- article-028: COMPANY / E.l.f. Beauty, net income, earnings per share — E.l.f. Beauty reported second-quarter net income of $30.03 million, or 50 cents per share, up from roughly $3 million, or 5 cents per share, a year earlier.
+- article-029: COMPANY / Qualcomm, QCOM, earnings guidance — Qualcomm guided current-quarter earnings per share of $2.15 to $2.35 on revenue of $10.4 billion to $11.2 billion, versus analyst expectations of $2.27 and $10.48 billion.
+- article-029: SECTOR / Android shipments, China, smartphones — Qualcomm said Android shipments in China have bottomed.
+- article-029: COMPANY / Qualcomm, data center, AI infrastructure — Qualcomm had $650 million in data center revenue during the quarter and expects $5 billion in data center revenue in fiscal 2027.
+- article-029: COMPANY / Qualcomm, supply, demand — Qualcomm said it does not have a demand issue, only a supply issue.
+- article-029: COMPANY / Qualcomm, QTL, Apple, Huawei, Transsion — Qualcomm said it renewed licensing agreements with Apple, Huawei, and Transsion during the quarter.
+- article-029: COMPANY / Qualcomm, SpaceX, cellular infrastructure — Qualcomm announced a deal to provide technology to SpaceX's cellular buildout.
+- article-029: COMPANY / Qualcomm, pricing — Qualcomm raised prices in September.
+- article-030: COMPANY / Ueno Bank, Paraguay banking sector, Central Bank of Paraguay — Paraguay's Central Bank took over Ueno Bank after its solvency ratio fell below 50% of the legal minimum, freezing all assets and liabilities including deposits of some 3 million customers and more than US$800 million in public funds.
+- article-030: COMPANY / Ueno Bank, Social Security Institute of Paraguay — Ueno Bank manages public funds including about US$380 million from the Social Security Institute, and its customers are equivalent to 60% of Paraguay's adult population.
+- article-030: COMPANY / Ueno Bank, Social Security Institute of Paraguay, Santiago Peña, Ueno Holding — In 2024 the Social Security Institute's purchase of about US$32 million in Ueno bonds caused controversy, and Peña, a shareholder in Ueno Holding rather than the bank, sold those shares in April 2025.
+- article-031: MARKET_MOVE / US dollar, dollar index, Swiss franc, currencies — The US dollar weakened against major currencies on Wednesday morning as markets assessed the Democratic victory in the midterm elections.
+- article-031: MARKET_MOVE / Wall Street index futures, US equity futures — Wall Street index futures were mixed.
+- article-031: MARKET_MOVE / euro, EUR/USD — The euro briefly rose above US$1.1250, its highest in two weeks, before easing to 1.1230.
+- article-031: SECTOR / US equities, Nasdaq, Commerzbank — Commerzbank warned that US equities, and in particular the tech-heavy Nasdaq, are likely to come under pressure today.
+- article-032: COMPANY / Hua Hong Grace Semiconductor, silicon photonics, AI optical modules — Hua Hong Grace Semiconductor plans to significantly expand its silicon photonics footprint during its next major capacity expansion in 2027.
+
+## Unaligned Gold items
+- article-001: MARKET_MOVE / S&P 500 — The S&P 500 dropped 0.8% on Tuesday.
+- article-001: MARKET_MOVE / Nasdaq Composite — The Nasdaq Composite fell 1.1% on Tuesday.
+- article-002: MARKET_MOVE / Hang Seng — The Hang Seng gained 1.4% on the PBOC reserve requirement cut.
+- article-003: MARKET_MOVE / DAX 40 — The DAX 40 added 0.8%.
+- article-004: MACRO / Brazil central bank, Selic rate — Brazil’s central bank held the Selic rate at 12.25% for a third meeting, citing persistent services inflation, and gave no signal of a cut before December.
+- article-005: MACRO / Bank of Japan — The Bank of Japan said it would keep assessing wage growth before another rate hike.
+- article-006: MARKET_MOVE / WTI crude — WTI gained 1.1%.
+- article-007: COMPANY / Nvidia — Nvidia reported quarterly data-center revenue of $42 billion, above analyst estimates, and guided to further growth next quarter.
+- article-007: COMPANY / Nvidia — Nvidia said demand for its AI accelerators remained supply constrained.
+- article-008: MARKET_MOVE / Philadelphia Semiconductor Index — The Philadelphia Semiconductor Index rose 2.4%.
+- article-009: COMPANY / Canva — Canva announced changes affecting 22% of its workers, with 1,271 people facing job losses, relocation, or role changes.
+- article-009: COMPANY / Canva — Earlier this year, Blackbird Ventures and Airtree reportedly downgraded Canva's valuation from A$60 billion at the end of last year to about A$49 billion; Canva's value had reportedly dropped over the past year amid concerns about AI's impact on its business and the cost of incorporating the technology into its platforms.
+- article-009: COMPANY / Canva — Canva said Sydney would become the "primary home" for more of its product teams and that, as of next year, hybrid workers would be expected to spend two to three days in the office.
+- article-010: MACRO / UK inflation, Fuel prices — The ONS attributed the acceleration in UK inflation to sharp increases in petrol and diesel prices.
+- article-010: MACRO / Iran war, Energy prices — The US-Israel war with Iran raised global energy and fuel costs, increasing the pace of price rises.
+- article-010: MACRO / Federal Reserve — The Federal Reserve raised rates in September to 3.75%-4% from 3.5%-3.75%, its first increase in three years following three cuts since September 2025. Chair Kevin Warsh said the rise was because inflation was too high and had been for too long.
+- article-010: MACRO / UK inflation — Before the US and Israel launched strikes against Iran in February, UK rates had been expected to fall in 2026; at the start of the year, two cuts were expected, with the first in March or April. Conflict-driven increases in fuel prices and inflation upended that outlook, and many analysts expected rates to rise at the November meeting and again early the next year.
+- article-010: MACRO / Bank of England, UK interest rates — The Bank of England base rate rose to 5.25% in August 2023 and remained there until cuts began in August 2024. Five cuts brought it to 4%, followed by holds in September and November 2025, a cut in December 2025 and holds in January, March, April, June, July and September 2026.
+- article-010: MACRO / UK inflation — UK CPI had fallen significantly from its October 2022 high of 11.1%, a peak caused by Russia's full-scale invasion of Ukraine.
+- article-010: MACRO / UK mortgage market — About 500,000 homeowners have mortgages that track the Bank of England rate. Any Bank rate rise increases their monthly repayments; for a typical loan, a 0.25-percentage-point rise would add about £31 a month, depending on loan size.
+- article-010: MACRO / Bank of England, UK interest rates — An additional 500,000 homeowners on standard variable rates would wait to see whether their lenders passed on any Bank rate rise; typically, pass-through of a 0.25-percentage-point rise would mean a £14 monthly repayment increase.
+- article-010: MACRO / UK mortgage market — Some 87% of mortgage customers have fixed-rate deals, whose current monthly payments are not immediately affected by a rate change although their future deals are. Most lenders have already priced a November Bank rate rise into the rates being offered.
+- article-010: MACRO / European Central Bank — The European Central Bank began cutting its main eurozone interest rate from an all-time high of 4% in June 2024, with the rate falling to 2% in June 2025.
+- article-011: COMPANY / Freedom Leisure, Perdiswell Leisure Centre — Freedom Leisure has asked Worcester City Council to approve above-inflation price rises at Perdiswell Leisure Centre in Worcester; if signed off, the average fee would increase by 5.3% from January, against UK inflation of 3.6%.
+- article-011: COMPANY / Freedom Leisure, Perdiswell Leisure Centre — If the new charges are approved, an adult swim at Perdiswell would rise 6.8%, from £7.30 to £7.80, fitness class fees would increase 5.6% to £9.50, and annual membership prices would rise 4.9%.
+- article-011: COMPANY / Freedom Leisure, Perdiswell Leisure Centre — Hiring Perdiswell's artificial pitch, currently £44 an hour, would cost 10% more, although the council said it would still be significantly cheaper than comparable pitches elsewhere in Worcester.
+- article-011: SECTOR / UK leisure industry — Freedom Leisure's Matt Wickham said conditions were "tough" for the whole leisure industry and said the government should consider immediate financial support to help it through the next 12 months, as well as ongoing investment in leisure centre stock.
+- article-011: COMPANY / Freedom Leisure, Perdiswell Leisure Centre — If approved, the price increases would also apply at St John's Sports Centre and Nunnery Wood Sports Complex.
+- article-011: COMPANY / Freedom Leisure, Perdiswell Leisure Centre — A final decision on the prices is expected on 24 November, subject to prior discussions at two city council committees.
+- article-012: MACRO / East Asia, El Niño — An intense and unpredictable storm wave associated with El Niño has killed dozens, closed major airports, and damaged crops and infrastructure across East Asia.
+- article-012: MACRO / El Niño — The UK Met Office forecast the 2026 El Niño to be the 'strongest in living memory'; the event was likely to last until February or March.
+- article-012: MACRO / East Asian typhoon season — The season’s Accumulated Cyclone Energy reading for Southeast and East Asia was forecast to be nearly twice the 30-year average.
+- article-012: MACRO / Equatorial Pacific sea surface temperature — Last month, equatorial Pacific sea surface temperatures reached 4°C above normal, the highest level since records began in 1949.
+- article-012: MACRO / Philippines, Flood risk — Manila-based climatologist Rafaela Jane Delfino and colleagues simulated the effects of warmer conditions on the Philippines' most recent monster storms and found that higher temperatures increased total accumulated rainfall by 26%.
+- article-012: MACRO / Philippines, Rice production — The Philippines and neighbouring Southeast Asian countries were preparing for disruptions to food production, especially rice, and had increased support for farmers.
+- article-012: MACRO / Japan, Typhoon Champi — In October, Typhoon Champi prompted nearly all of Taiwan to shut down as it approached; it ultimately skirted Taiwan without making landfall, but hundreds of flights were cancelled in Hong Kong, Taiwan and Japan, seaside highways shut in the Philippines' Batanes archipelago, and power was cut to 15,000 homes in Okinawa.
+- article-012: MACRO / East Asia, Typhoon Mekkhala — In June, Typhoon Mekkhala and Severe Tropical Storm Higos raced simultaneously towards Japan's eastern coast, forcing one million people to evacuate.
+- article-012: MACRO / East Asia, Typhoon Narra — In July, Tropical Storm Narra grazed China's southern coast along Guangxi, submerging villages and displacing tens of thousands.
+- article-012: MACRO / East Asia, Typhoon Dolphin — After churning across the Pacific for 16 days, Super Typhoon Dolphin slammed into eastern China in August, triggering heavy floods and dozens of casualties.
+- article-012: MACRO / East Asia, Typhoon Saudel — Later in August, Typhoon Saudel made landfall in three south-eastern Chinese cities over one week, shutting transport networks and forcing thousands to evacuate.
+- article-012: MACRO / El Niño, East Asian typhoon season — El Niño's altered wind patterns mean typhoons are tending to form further east than usual, and they are becoming stronger as they remain over warm waters for longer.
+- article-012: MACRO / El Niño, East Asian typhoon season — China's climate agency warned that sea surface temperatures would continue rising over the next three months because of El Niño.
+- article-012: MACRO / China, Typhoon preparedness — China asked local officials to identify vulnerable areas and was upgrading its warning and monitoring systems.
+- article-013: MACRO / Green firecrackers, India — On Monday, India's Supreme Court allowed the manufacture, sale and use of certified green firecrackers in Delhi and neighbouring areas for a limited period, but said they could be set off only between 06:00 and 07:00 and between 20:00 and 22:00 local time on 7 and 8 November; it also banned fireworks within 300 metres of hospitals, care homes, schools and other designated silence zones.
+- article-013: MACRO / Delhi air pollution — Delhi's air quality worsened ahead of Diwali, with its AQI crossing 300 into the "very poor" category and standing at 377 on Wednesday morning, while there were concerns that fireworks could push pollution levels even higher.
+- article-013: MACRO / Delhi air pollution — Delhi authorities invoked Stage II of the Graded Response Action Plan after forecasts suggested air quality would remain very poor over the coming days, introducing more intensive road cleaning, higher parking charges, increased public transport, 20 additional weekday Delhi Metro trips and a direction to stagger government office timings.
+- article-013: MACRO / Delhi air pollution — Delhi's sharp pollution rise followed an unusually clean October in which it recorded its lowest average AQI for the month in eight years; experts attributed the sudden deterioration to falling temperatures, slow winds and increased crop-residue burning in Punjab and Haryana.
+- article-013: MACRO / Green firecrackers, India — Green firecrackers must carry QR codes allowing verification of manufacturer and certification details; the Supreme Court acknowledged that conventional firecrackers had continued to be sold as green alternatives even during a complete ban and directed police to patrol designated sales areas, conduct random QR-code checks and seize illegal firecrackers.
+- article-013: MACRO / Delhi air pollution — Mumbai's AQI reached 322, classified as "very poor", on 24 October, but improved to 89, classified as "satisfactory", on Wednesday; neighbouring Navi Mumbai recorded a "moderate" AQI of 118.
+- article-015: MACRO / US Congress, US midterm elections — Democrats won control of both chambers of Congress in the midterms, leaving Trump facing an unpredictable final two years with significant implications for financial markets, growth, inflation, government borrowing costs and living standards.
+- article-015: MARKET_MOVE / Brent crude — The oil price fell back on Wednesday by as much as 9%, below $100 a barrel for the first time in a month, as investors digested the midterm results amid hopes of a diplomatic breakthrough on Iran; Brent traded at about $94, still significantly above its prewar level of about $70.
+- article-015: MACRO / Federal Reserve — The Federal Reserve raised borrowing costs for the first time since 2023 and investors expected at least one more increase.
+- article-015: MACRO / Federal government spending — Congress faced an 11 December deadline to authorize government spending to avoid a shutdown, while political gridlock could restrict fiscal stimulus and further borrowing.
+- article-015: MACRO / US Congress, US economy — There were concerns that Trump, with his control over domestic policy weakened, could adopt a more aggressive foreign policy and intensify the war in Iran; ramping up hostilities would add to the inflationary shock.
+- article-015: MACRO / US Congress, US economy — The cost to US households from war-driven inflation, alongside a tariff policy that has devastated small businesses, was key to the midterm result; US diesel prices hit a record high in August and headline inflation has risen to 3.7%.
+- article-015: MACRO / UK economy, Interest rates — The tech boom's spillovers have been felt around the globe, with AI investment helping to bolster the UK economy.
+- article-015: MACRO / US midterm elections, US Congress — Tech industry leaders were already cooling on the rollout of AI amid concerns over cyber risks.
+- article-015: MACRO / US Congress, US economy — Many investors feared the emergence of a bubble in the US stock market.
+- article-016: MACRO / United Kingdom, European Union — Later this month, at a summit with EU Commission president Ursula von der Leyen, Andy Burnham is expected to complete a treaty on closer cooperation that includes eliminating customs barriers to agricultural goods, a youth-mobility programme and integration with the EU’s carbon emissions trading scheme.
+- article-016: MACRO / UK car industry, European Union — Burnham is keen to find an accommodation within the Made in Europe regime. UK recognition as a ‘trusted partner’ is a possible compromise, but would not be granted simply for Labour’s pro-European signals; hard bargaining lies ahead on the deal terms, and without a deal Britain’s carmakers and other industries would face crippling new trade barriers.
+- article-016: MACRO / United Kingdom, European Union — Burnham has pledged to move further and faster towards closer EU ties, but remains bound by his predecessor’s manifesto prohibition on membership of the single market and customs union before a general election.
+- article-016: MACRO / Global trade, China, European Union — The editorial argued that industrial policy and protectionism on the EU package’s scale reflected the recent fracturing of a once-globalised trading system into continental-bloc rivalry, citing China’s colossal trade surplus, which it said was causing panic among European car manufacturers, and what it called Donald Trump’s ‘capricious tariff wars’.
+- article-017: SECTOR / US midterm elections, Data centers, Technology companies — Sherrod Brown regained his Senate seat from Ohio largely due to voter anger at data centers and the big-tech billionaires behind them.
+- article-017: MACRO / US Congress, Antitrust policy — The author asked whether Democrats, once they control Congress in January, would use the new populism to enact Medicare for All, tougher anti-monopoly laws and limits on campaign contributions, potentially requiring a constitutional amendment, and said Trump was likely to veto any such initiatives.
+- article-017: MACRO / US politics, Technology companies — The author attributed the Tuesday midterm result to anti-establishment populism directed at corporations making record profits while most Americans paid more, mega donors and super PACs supplying more campaign money than ever, and big-tech billionaires who had become the most powerful force in the US economy and society.
+- article-017: SECTOR / Data centers, Technology companies — The author said that during his second term Trump gave tax cuts and subsidies to tech billionaires, promoted their AI, pushed their datacenters, put Elon Musk in charge of the so-called department of government efficiency (Doge), and advocated their crypto.
+- article-017: MACRO / Iran war, Energy prices — The author said Trump went to war in the Middle East, causing gas prices to soar, making big oil billions, and enriching big-tech weapons makers and investors, including Trump's family.
+- article-017: MACRO / US politics, Technology companies — The author said many people who voted for Trump in 2016 and 2024 had abandoned him because of corruption, crony capitalism and his alignment with the wealthy, and cited CNBC's late-October poll finding that corruption was the top issue on voters' minds.
+- article-017: SECTOR / Data centers, Technology companies — Kansas's victorious Senate candidate Adam Hamilton campaigned on making datacenters pay for their own energy, banning lawmakers from trading stocks, expanding Medicare drug-price negotiations and cracking down on price-gouging.
+- article-017: SECTOR / Data centers, Technology companies — Adam Hamilton rejected money from corporate PACs, as did most Democratic candidates for the Senate.
+- article-018: MACRO / Smart glasses, Wearable technology — The minister said people who used smart glasses for filming already risked breaking the law in certain settings, such as courts where cameras were prohibited.
+- article-018: MACRO / UK wearable technology policy — Kaur said NHS England and the Department for Education were currently looking into wearable technology in certain settings.
+- article-018: MACRO / Smart glasses, Wearable technology — Anna Sabine said women were reporting waking up after nights out to find videos of themselves had gone viral online, filmed without their knowledge or consent by men wearing smart glasses.
+- article-018: MACRO / Smart glasses, Wearable technology — Sabine said one of the selling points of the glasses in advertisements was that they could be used “to film discreetly”.
+- article-019: COMPANY / Saudi Arabia Public Investment Fund, LIV Golf — Saudi Arabia’s Public Investment Fund had invested an estimated $5 billion in LIV Golf since 2022 before ending its support earlier this year.
+- article-019: COMPANY / BC Partners, LIV Golf — BC Partners Credit had pledged an initial funding commitment of a potential $300 million for LIV Golf’s planned relaunch.
+- article-019: COMPANY / LIV Golf — LIV Golf’s bankruptcy filings estimated liabilities of $500 million to $1 billion to at least 1,000 creditors; three players each held unsecured claims exceeding $5 million.
+- article-019: COMPANY / LIV Golf — LIV Golf was expected to appear at a Thursday bankruptcy-court hearing in Trenton, New Jersey, to discuss various contracts, leases and assets; it was unclear whether LIV’s ultimate fate would also be discussed.
+- article-019: SECTOR / Professional golf, LIV Golf — LIV Golf formally filed for bankruptcy protection in September, while officials vowed to relaunch as “LIV 2.0” next season with a shorter schedule, reduced prize money and equity stakes in the league for players.
+- article-019: SECTOR / Professional golf, LIV Golf — Several players, including Jon Rahm and Sergio García, publicly announced in recent weeks that they were withdrawing from the new version of LIV; several others were believed to be undecided, and Bryson DeChambeau, despite continuing to back the tour, had not publicly committed to returning.
+- article-019: SECTOR / Professional golf, LIV Golf, DP World Tour — DP World Tour chief executive Guy Kinnings said the Tour needed protection from LIV Golf, which he said had spent over $7 billion and had among its aims destroying the DP World Tour.
+- article-020: SECTOR / UK retail — Alistair Kefford, chair of urban studies at Leiden University, said retail is a barometer of regional economic health rather than an engine of growth because it relies on people spending disposable income.
+- article-020: SECTOR / UK retail, Retail parks — Almost half of Britons do not visit their high street weekly, while shoppers are opting for retail parks, where strong business has retailers scrambling for space and sometimes paying extra to secure it.
+- article-020: SECTOR / UK retail, Retail parks — Planning rules were eased after the Conservatives entered Downing Street in 1979, and Alistair Kefford said the change in attitude during the 1980s began to allow out-of-town retail locations.
+- article-020: SECTOR / UK retail, Retail parks — Kefford said regional consumer demand is limited, so building a new shopping mall or retail park does not create many new shoppers; instead, shoppers stop going somewhere else.
+- article-020: SECTOR / UK retail, Retail parks — Kefford said it is very hard for a location to escape a declining path, with a narrowing range of shops and growing empty properties snowballing and worsening the decline.
+- article-020: SECTOR / UK retail, Retail parks — Kefford said shops are ‘probably not going to come back’ and called for a more fundamental and creative rethink of the purpose of town centres, noting their broader housing and social uses in the 1950s and 1960s.
+- article-020: SECTOR / UK retail — Retail accounted for 5% of the UK economy and less than a tenth of employment.
+- article-021: SECTOR / UK nightlife, Cloakrooms — UK venue cloakroom and bag-storage costs rose faster than other venue prices; during the 2020s, checking a coat or bag rose from £2 to as much as £15 at some UK venues.
+- article-021: SECTOR / UK nightlife — According to the Night Time Industries Association, average spending per head on a night out rose from £20.95 in 2020 to £28.06 in 2026; nightlife businesses faced relentless increases in operating costs for energy and employment, taxation, business rates and supply chains, and passed some costs on to consumers to keep their doors open.
+- article-021: MACRO / UK venues, Martyn’s Law — After the 2017 Manchester Arena attack, “Martyn’s law” required appropriate public-protection measures at public events, leading many venues, including the 18-site Academy Music Group network, to ban bags larger than A4 and use external storage providers.
+- article-021: COMPANY / eLockers, UK nightlife venues — The locker provider eLockers said venues typically paid no upfront cost for its systems and shared the takings with the company, creating an additional revenue stream.
+- article-021: SECTOR / UK nightlife — Night Time Industries Association chief executive Michael Kill said consumers had hit an affordability ceiling as many nightlife businesses passed on some operating-cost increases to keep their doors open.
+- article-021: SECTOR / UK nightlife, Cloakrooms — With consumers spending less on alcohol, locker systems and cloakrooms offer nightlife premises a way to recoup some of that money, but Kill warned that consumers cannot be the industry’s financial shock absorber indefinitely.
+- article-021: COMPANY / eLockers, UK nightlife venues — eLockers said that when it expanded into the UK, many venues were facing staffing challenges following Covid, making traditional cloakrooms increasingly difficult to operate.
+- article-022: COMPANY / Varda Space Industries, Pharmaceutical manufacturing — Varda had three spacecraft simultaneously in orbit for the first time, including a capsule growing crystals of a potential cancer drug in microgravity.
+- article-022: COMPANY / Varda Space Industries — Varda planned seven more missions in 2027 and another ten in 2028.
+- article-022: SECTOR / Space manufacturing — Falling launch costs and increasingly frequent commercial rocket flights had helped fuel optimism about space manufacturing, but demonstrating that the benefits of manufacturing in orbit justified the expense remained a significant challenge. Christian said it would not be commercially viable for every application and that high-value use cases where microgravity work made sense needed to be identified.
+- article-022: SECTOR / Commercial space stations — Microgravity could enable more ordered crystal growth and new ways of formulating medicines. Because crystal size, shape and arrangement affect dissolution, stability and administration, some drugs currently requiring intravenous infusions could be reformulated into more convenient injections.
+- article-022: SECTOR / Semiconductors, Space manufacturing — Manufacturing semiconductors in space could help produce purer crystals with fewer defects because of microgravity and the absence of air.
+- article-022: SECTOR / Commercial space stations — The ISS was scheduled to be retired around 2030; several companies were developing commercial space stations to replace it, while others were designing specialist laboratories and equipment for experiments aboard them.
+- article-022: COMPANY / Varda Space Industries — Varda’s autonomous free-flyers hitch rides on SpaceX rockets and carry miniature laboratories in which materials can be processed without astronauts; after experiments, capsules return through the atmosphere and parachute to uninhabited regions of Earth. Varda had already returned several capsules from orbit and was among the furthest advanced in demonstrating the approach.
+- article-022: COMPANY / Space Forge, Semiconductors — Cardiff-based Space Forge was exploring a hybrid approach in which semiconductor crystals grown aboard spacecraft could be returned to Earth and used as templates for growing larger quantities.
+- article-022: SECTOR / Space manufacturing, Pharmaceuticals — One of the biggest near-term challenges was demonstrating that space manufacturing could deliver consistently reliable results; Christian said repeated performance was necessary to reach a commercially viable point.
+- article-023: COMPANY / Binance, Cryptocurrency — Binance, the world’s largest cryptocurrency exchange, was hacked in a reported $6.3 billion heist, and North Korea was said to be behind the theft.
+- article-023: SECTOR / Cryptocurrency — News of the Binance hack shook the crypto world, and the hack exposed how vulnerable crypto can be.
+- article-025: MACRO / US Congress, US midterm elections — Democrats won control of both the House and Senate, which could make it easier to advance legislation, but Trump can veto bills and, based on projections, Democrats will lack the numbers needed to override a veto; newly elected members will not take office until January.
+- article-025: MACRO / US federal budget deficit — As the Democrat-controlled Congress maps out its agenda, lawmakers will have to address the federal budget deficit, which the Treasury announced in October had ballooned to nearly $2 trillion for fiscal year 2026.
+- article-025: MACRO / US housing policy — The bipartisan 21st Century ROAD to Housing Act automatically became law on July 11 without the president's signature due to a constitutional provision; it includes measures to encourage housing construction, reduce regulatory barriers, expand financing options and limit purchases of single-family homes by large institutional investors.
+- article-025: MACRO / Credit-card interest rates — Aaron Klein said Trump promised to cap credit-card rates at 10% and a Democratic Congress might be willing to do that; TD Cowen analyst Jaret Seiberg wrote Wednesday that any cap is likely closer to 36% than 10%, and lawmakers in the current Congress have proposed legislation with those thresholds.
+- article-025: MACRO / Digital-asset regulation, Clarity Act — Democrats' takeover could stall crypto-friendly legislation and threaten the Clarity Act, which would give the CFTC greater authority over cryptocurrency trading while reducing the SEC's role. The bill passed the House 294-134 in July 2025 but failed to advance in the Senate on a 49-50 procedural vote in September; Reiners said "CLARITY is dead" and saw little chance of passage during the lame-duck session before Democrats take control in January.
+- article-025: MACRO / US Congress, US policy — Democrats can use hearings and investigations to press federal agencies and companies to answer for consumer-affecting policies and practices, and can exert leverage over confirmation of President Donald Trump's nominees.
+- article-025: MACRO / US Congress, US policy — Zach Gaumer of the Bipartisan Policy Center said Democrats would focus on affordability with respect to health care.
+- article-025: MACRO / US tax policy — Newly elected Democratic senators James Talarico of Texas, Troy Jackson of Maine and Annie Andrews of South Carolina all campaigned on expanding the child tax credit.
+- article-025: MACRO / US tax policy — Earlier this year, Senate Democrats floated expanding the standard deduction and creating income-tax exemptions for lower-earning Americans; the Tax Foundation's Daniel Bunn called the proposals costly and warned that consistently narrowing the income-tax base would leave spending priorities inadequately funded.
+- article-025: MACRO / US tax policy — Broad student-loan forgiveness is unlikely because Trump could veto it and the Supreme Court blocked the Biden administration's plan; Kantrowitz said restoring tax-free treatment of forgiven debt, raising the new borrowing caps and expanding repayment options could be more attainable and may attract bipartisan support.
+- article-025: MACRO / Social Security — A number of Democratic lawmakers and some Republicans have called for increased payroll taxes on high earners to help shore up Social Security.
+- article-025: MACRO / Credit-card interest rates — Klein said a cap would likely be welcome news for low- and middle-income Americans, who are more likely than wealthy households to use debt and carry interest-bearing credit-card balances, but cardholders might also see lower credit limits and clawbacks of certain card rewards.
+- article-025: MACRO / Digital-asset regulation — Everyday investors should not expect much immediate change from the Democratic takeover; Lee Reiners said platforms will keep offering their current products and friendly SEC and CFTC regulators are approving an ever-wider range of crypto products.
+- article-025: MACRO / Digital-asset regulation — Martin Mulyadi said any future legislation creating a regulatory framework for digital assets would likely need to address Democrats' concerns about investor protections and conflicts of interest involving Trump's crypto businesses.
+- article-025: MACRO / Iran war, US inflation — A Democrat-led Congress could try to limit Trump's ability to continue the Iran war, perhaps by cutting funding.
+- article-026: COMPANY / CVS Health — CVS planned to split into two publicly traded companies by the first half of 2028, separating its pharmacy business from its insurance business and Caremark PBM.
+- article-026: COMPANY / CVS Health — CVS had beaten Wall Street earnings estimates for eight consecutive quarters and raised guidance several times over the prior two years; it expected at least $15.5 billion in 2026 operating cash flow, roughly 70% above $9.1 billion in 2024, and said it reached its leverage target early.
+- article-026: COMPANY / CVS Health — Since 2024, CVS CEO David Joyner’s turnaround plan included $2 billion in cost cuts, store closures, leadership changes, and efforts to reduce Medicare Advantage costs.
+- article-026: COMPANY / CVS Health, Retail pharmacy — CVS’s retail pharmacy segment had adjusted operating margins of about 4% to 5%, and analysts said it may be stable and profitable enough to operate independently.
+- article-026: COMPANY / CVS Health, CostVantage — CVS’s CostVantage program is designed to replace the traditional pharmacy reimbursement process with a more transparent, cost-based model; some analysts said it had better aligned reimbursement with dispensing costs and contributed to steadier profits.
+- article-026: MACRO / Pharmacy benefit managers, Caremark — Caremark faced increased regulatory scrutiny and state legal challenges; Tennessee and Arkansas passed laws barring one company from owning both a pharmacy and a PBM, although the Arkansas law was held up in court.
+- article-026: COMPANY / Aetna — Aetna improved its management of medical costs by leaving unprofitable markets, expanding value-based care, and tightening utilization management.
+- article-026: COMPANY / CVS Health, Caremark, Aetna — Joyner said synergy between the two businesses would be preserved through commercial agreements and that CVS would work on those potential agreements over the next 15 to 18 months.
+- article-026: MACRO / Caremark, 340B drug discount program — Caremark faced potential headwinds from changes to the federal 340B drug discount program; Tanquilut said tweaks to manufacturer data-sharing policies and potential reimbursement changes could weigh on CVS’s program-related pharmacy-services business in 2027.
+- article-026: COMPANY / CVS Health, Retail pharmacy — CVS’s retail business benefited from widespread retrenchment and store closures at Walgreens, Rite Aid and other pharmacy operators, and some analysts said this created opportunities for CVS to gain market share.
+- article-026: COMPANY / Aetna, Medicare Advantage — RBC Capital Markets analyst Ben Hendrix said the lower valuation investors assigned to CVS’s retail pharmacy unit had weighed on CVS’s overall value and obscured the earnings strength of businesses such as Aetna and Caremark.
+- article-026: COMPANY / CVS Health, Caremark — Tanquilut said underlying growth of the insurance and PBM businesses is stronger than that of retail pharmacy after accounting for changes to Caremark’s rebate arrangements.
+- article-026: COMPANY / CVS Health — Joyner said CVS was not splitting up because of regulatory issues; CVS said the separation followed a strategic review and was intended to give each business greater focus and flexibility.
+- article-026: COMPANY / Aetna, Medicare Advantage — The split marked a significant departure from the integrated healthcare strategy CVS spent years building; CVS spent roughly $70 billion to acquire Aetna in 2018 and was still promoting the integrated model at its investor day the previous year.
+- article-026: COMPANY / Aetna, Medicare Advantage — Under the separation, Aetna and Caremark will remain together with CVS’s specialty pharmacy, Oak Street Health and Signify Health in the healthcare company, while the separate pharmacy company will include roughly 9,000 retail stores, mail pharmacy operations and MinuteClinic.
+- article-026: COMPANY / CVS Health, Caremark — Caremark’s preferred-pharmacy arrangements had directed prescription volume to CVS stores and provided an important customer source, with the financial benefits accruing to the combined company. Cherny said negotiated arrangements could continue under separate ownership, but profits would no longer accrue to one company and the key question was whether future contracts would preserve the same competitive advantages and flexibility.
+- article-026: COMPANY / Aetna, Medicare Advantage — RBC’s Hendrix raised questions about how the split could affect Aetna’s Medicare Advantage quality ratings, which determine eligibility for government bonus payments, because retail pharmacists have helped engage Aetna members and separation could complicate that relationship.
+- article-026: COMPANY / CVS Health, Retail pharmacy — Tanquilut cautioned that some of CVS’s recent retail pharmacy gains came as Walgreens and other competitors closed stores, raising questions about whether the growth could be sustained; the business also remained exposed to consumer pressure and online pharmacy competition.
+- article-026: COMPANY / Aetna, Medicare Advantage — Aetna was still working through a multiyear plan to rebuild its margins as it sought to improve the profitability of its Medicare Advantage business.
+- article-027: MARKET_MOVE / Figma, S&P 500 — Figma shares had fallen about 41% in 2026 while the S&P 500 gained 12%.
+- article-027: COMPANY / Figma, Artificial intelligence — To benefit from rising adoption of AI to build websites and apps, Figma began giving clients more AI credits during the quarter while maintaining prices. CFO Praveer Melwani said this could involve trading off near-term revenue while investing in customers to enable durable long-term growth. The number of weekly users working at organizations that spend over $10,000 on Figma who used AI credits increased by almost 50% during the quarter.
+- article-027: COMPANY / Figma — Earlier this year, investors became concerned that artificial intelligence models could pose a competitive risk to Figma.
+- article-028: COMPANY / E.l.f. Beauty — E.l.f. raised full fiscal-year net-sales guidance to $2 billion-$2.03 billion from $1.94 billion-$1.97 billion, adjusted EBITDA guidance to $421 million-$427 million from $401 million-$407 million, adjusted EPS guidance to $3.82-$3.86 from $3.50-$3.55, and net-income guidance to $231 million-$233 million from $212 million-$215 million.
+- article-028: COMPANY / E.l.f. Beauty — Amin said E.l.f. was the most-searched brand on TikTok Shop and the No. 2 brand in cosmetics on the platform.
+- article-028: COMPANY / E.l.f. Beauty — E.l.f. said it saw strong results for Rhode, the skincare brand it acquired last year.
+- article-028: COMPANY / E.l.f. Beauty — For the quarter ended Sept. 30, E.l.f. reported net income of $30.03 million, or 50 cents per share, up from roughly $3 million, or 5 cents per share, a year earlier.
+- article-029: COMPANY / Qualcomm, Data centers — Qualcomm reported $650 million in data-center revenue for the quarter and expected $5 billion in fiscal 2027; it said supply constrained its ability to meet demand and cited a new optical-connectivity customer and a global hyperscaler engagement.
+- article-029: COMPANY / Qualcomm — For the current quarter, Qualcomm guided to earnings per share of $2.15 to $2.35 and revenue of $10.4 billion to $11.2 billion, versus analyst expectations of $2.27 in EPS and $10.48 billion in revenue.
+- article-029: COMPANY / Qualcomm, Data centers — Qualcomm said it was starting to see sequential growth in the handset chip category and that Android shipments in China had bottomed.
+- article-029: COMPANY / Qualcomm, Data centers — Under CEO Cristiano Amon, Qualcomm has tried to turn investor attention to other kinds of chips and is looking to enter the fast-growing market for AI data center infrastructure.
+- article-030: MACRO / Ueno Bank, Paraguay — Ueno Bank had some 3 million customers and more than US$800 million in public funds included in the freeze; according to Ueno’s own figures, its customers were equivalent to 60% of Paraguay’s adult population, and it managed public funds including about US$380 million from the Social Security Institute.
+- article-030: MACRO / Ueno Bank, Related-party lending — According to Carvallo, the takeover followed months of investigation that revealed loans to companies linked to Ueno Bank’s owners.
+- article-030: MACRO / Paraguay, Central Bank governance — Days earlier, senators from the ruling party and the opposition had called on President Santiago Peña to dismiss the Central Bank’s leadership, which Peña backed.
+- article-030: MACRO / Paraguay, Central Bank governance — According to the Paraguayan press, several of Ueno Bank’s executives were detained, including its president, Miguel Vázquez.
+- article-030: MACRO / Paraguay, Central Bank governance — As immediate political fallout from the crisis, Vice President Pedro Alliana “paused” his bid for the ruling Colorado Party’s presidential nomination in order to “put the house in order”.
+- article-030: MACRO / Paraguay, Central Bank governance — In 2024, the Social Security Institute’s purchase of about US$32 million in Ueno bonds caused controversy; Peña called the reports a “media campaign”, was a shareholder in Ueno Holding rather than the bank, and sold those shares in April 2025.
+- article-031: MARKET_MOVE / US dollar — The US dollar weakened against major currencies, with the dollar index near 101.50 and its largest decline against the Swiss franc at 0.4%.
+- article-031: MACRO / US midterm elections — The Democratic midterm victory will give the opposition control of both chambers of Congress for the final two years of Donald Trump’s presidency.
+- article-031: MACRO / US dollar, US markets — Commerzbank analysts said a more constructive political debate in the United States could, over the longer term, reduce the political risk premium priced into the dollar, while acknowledging that this was “admittedly a very remote possibility”.
+- article-031: MACRO / US midterm elections, Iran war — Trump told The Wall Street Journal that the Iran war was “partially to blame” for the Republican defeat.
+- article-032: COMPANY / Hua Hong, Silicon photonics — Hua Hong chairman and president Bai Peng said the company planned to significantly expand its footprint in silicon photonics, a critical technology used in AI optical modules, during its next major capacity expansion in 2027; silicon photonics and power-management chips are the two areas in which Hua Hong wants to add significantly more capacity.
+- article-032: COMPANY / Hua Hong, Silicon photonics — Hua Hong is aggressively expanding into silicon photonics as it looks to capture the next wave of the global artificial intelligence infrastructure boom.
+- article-032: COMPANY / Hua Hong, Silicon photonics — Hua Hong chairman and president Bai Peng said the company wants to participate in all silicon-based devices inside optical modules.
+
+## Claim-quality review sample
+- article-002: support=SUPPORTED, relevance=RELEVANT, completeness=COMPLETE
+  - Quote presence: present
+  - Headline: PBOC cuts reserve requirements to support growth
+  - Assertion: The People's Bank of China cut the reserve requirement ratio for major banks by 25 basis points, its first reduction this year.
+  - Article context: The People's Bank of China cut the reserve requirement ratio for major banks by 25 basis points, its first reduction this year. The Shanghai Composite rose 0.9% and the Hang Seng gained 1.4% on the news. The PBOC said the move would release long-term liquidity to support credit growth.
+  - Source quote: The People's Bank of China cut the reserve requirement ratio for major banks by 25 basis points, its first reduction this year.
+  - Source quote: The PBOC said the move would release long-term liquidity to support credit growth.
+- article-003: support=SUPPORTED, relevance=RELEVANT, completeness=COMPLETE
+  - Quote presence: present
+  - Headline: Eurozone inflation eases, lifting European shares
+  - Assertion: Eurozone consumer price inflation slowed to 2.1% in October from 2.3% in September, matching forecasts.
+  - Article context: Eurozone consumer price inflation slowed to 2.1% in October from 2.3% in September, matching forecasts. The STOXX Europe 600 rose 0.6% and the DAX 40 added 0.8%. The European Central Bank is expected to keep its deposit rate unchanged at its next meeting.
+  - Source quote: Eurozone consumer price inflation slowed to 2.1% in October from 2.3% in September, matching forecasts.
+- article-001: support=INDETERMINATE, relevance=INDETERMINATE, completeness=INDETERMINATE
+  - Quote presence: present
+  - Headline: Stocks slip as Fed officials signal higher-for-longer rates
+  - Assertion: The US 10-year Treasury yield rose 0.9 basis points to 4.995% as traders pushed back expectations for easing.
+  - Article context: US equities fell on Tuesday after two Federal Reserve officials said the central bank was in no hurry to cut interest rates. The S&P 500 dropped 0.8% and the Nasdaq Composite fell 1.1%. The US 10-year Treasury yield rose 0.9 basis points to 4.995% as traders pushed back expectations for easing.
+  - Source quote: The US 10-year Treasury yield rose 0.9 basis points to 4.995% as traders pushed back expectations for easing.
+- article-001: support=INDETERMINATE, relevance=INDETERMINATE, completeness=INDETERMINATE
+  - Quote presence: present
+  - Headline: Stocks slip as Fed officials signal higher-for-longer rates
+  - Assertion: Two Federal Reserve officials said the central bank is in no hurry to cut interest rates.
+  - Article context: US equities fell on Tuesday after two Federal Reserve officials said the central bank was in no hurry to cut interest rates. The S&P 500 dropped 0.8% and the Nasdaq Composite fell 1.1%. The US 10-year Treasury yield rose 0.9 basis points to 4.995% as traders pushed back expectations for easing.
+  - Source quote: two Federal Reserve officials said the central bank was in no hurry to cut interest rates
