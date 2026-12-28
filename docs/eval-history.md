@@ -1,5 +1,30 @@
 # Evaluation history
 
+## 2026-12-22 — Eval report
+
+### Inputs and models
+
+| Input | Value |
+| --- | --- |
+| Gold set | `gold-3` |
+| Articles | 32 (`article-001` through `article-032`) |
+| Extraction model | `deepseek-v4.1-flash` |
+| Claim-quality judge | `minimax-m3` |
+| Duration | About 23 minutes |
+| Estimated cost | 0.18112425 USD |
+| Full report files | `storage.evalsDir/a44e18d0-73eb-46ed-824c-f24ba137ebf1.json` and `storage.evalsDir/a44e18d0-73eb-46ed-824c-f24ba137ebf1.md` (default: `data/evals`) |
+
+### Results
+
+| Extraction model | Predicted items | Expected items | Exact precision / recall | Normalized exact precision / recall | Field precision / recall | Candidate alignment precision / recall | Missing values / count | Quote presence | Priority recall / core / secondary | Supported relevant precision | Unsupported / incomplete / low-relevance rates | Supported / indeterminate / unsupported claims | Estimated cost (USD) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `deepseek-v4.1-flash` | 177 | 257 | 0.000 / 0.000 | 0.000 / 0.000 | 0.309 / 0.213 | 0.525 / 0.362 | 1.000 / 257 | 1.000 | 0.375 / 0.436 / 0.342 | 0.085 | 0.000 / 0.000 / 0.000 | 0.085 / 0.915 / 0.000 | 0.18112425 |
+
+No exact Gold items matched. Normalized-exact scoring also found no matches. Candidate claim alignment had precision/recall of 0.525 / 0.362. Field-level precision/recall was 0.309 / 0.213. Priority-weighted recall was 0.375, with core/secondary recall of 0.436 / 0.342. Citation quotes were present for 100.0% of predictions. The judge marked 8.5% supported, 91.5% indeterminate, and 0.0% unsupported. Supported relevant precision was 0.085. Unsupported or contradicted, incomplete, and low-relevance rates were 0.000, 0.000, and 0.000. The report recorded 257 missing expected items.
+
+Usage: 164607 input tokens, 168243 output tokens across 209 model calls.
+
+
 ## 2026-11-20 — Eval report
 
 ### Inputs and models
@@ -52,4 +77,3 @@ Usage: 155121 input tokens, 168842 output tokens across 240 model calls.
 Neither model exactly matched a Gold item. Field-level scores show partial
 agreement; quote presence was 100% for both. This comparison predates candidate
 claim-alignment scoring.
-
