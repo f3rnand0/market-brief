@@ -4,7 +4,8 @@
 
 `Snapshot` carries the requested `Instrument`s that could not be resolved. The
 report renders a missing summary index as `"<index>: data unavailable."` and
-uses "No major index moves." only when a complete snapshot has no index quotes.
+uses "No major index moves." only when neither summary index is quoted or listed as
+missing.
 Persist and render the `missing` set. Evaluation does not score snapshot gaps;
 market-data adapters use separate fixture tests.
 

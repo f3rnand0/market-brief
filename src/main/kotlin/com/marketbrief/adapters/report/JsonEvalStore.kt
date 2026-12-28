@@ -8,14 +8,17 @@ import kotlinx.serialization.json.Json
 import java.nio.file.Files
 import java.nio.file.Path
 
-class JsonEvalStore(private val directory: Path) : EvalStore {
+class JsonEvalStore(private val directory: Path, private val latestDirectory: Path? = null) : EvalStore {
     override fun save(report: EvalReport) {
         Files.createDirectories(directory)
-        Files.writeString(
-            directory.resolve("${report.id}.json"),
-            Json.encodeToString(EvalReportDto.serializer(), report.toDto()),
-        )
+        val json = Json.encodeToString(EvalReportDto.serializer(), report.toDto())
+        Files.writeString(directory.resolve("${report.id}.json"), json)
         Files.writeString(directory.resolve("${report.id}.md"), report.markdown)
+        latestDirectory?.let { latest ->
+            Files.createDirectories(latest)
+            Files.writeString(latest.resolve(LATEST_JSON), json)
+            Files.writeString(latest.resolve(LATEST_MARKDOWN), report.markdown)
+        }
     }
 
     override fun load(id: String): EvalReport? {
@@ -28,4 +31,9 @@ class JsonEvalStore(private val directory: Path) : EvalStore {
 
     private fun EvalReportDto.toDomain(markdown: String) =
         EvalReport(id, java.time.Instant.parse(generatedAt), metrics, version, markdown, goldSetVersion, articleIds)
+
+    private companion object {
+        const val LATEST_JSON = "latest.json"
+        const val LATEST_MARKDOWN = "latest.md"
+    }
 }

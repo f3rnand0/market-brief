@@ -11,7 +11,8 @@ Run on 2026-12-09 with the documented harness:
 The harness evaluated all 32 packaged Articles with the production extractor
 `deepseek-v4.1-flash` and comparison extractor `glm-5.3-flash`, using the fixed
 `minimax-m3` claim-quality judge. It used Gold version `gold-2` with 254 claims
-and generated `build/reports/langchain4j-gold-set.md`. The current labels are
+and generated the comparison report committed at
+[`docs/evals/gold-2-model-comparison.md`](../evals/gold-2-model-comparison.md). The current labels are
 `gold-3`; this report is not a baseline for that version.
 
 | Extractor | Predictions | Candidate alignment precision | Candidate alignment recall | Priority-weighted recall | Supported relevant precision | Indeterminate judgments | Estimated cost |

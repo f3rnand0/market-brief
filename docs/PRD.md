@@ -19,8 +19,8 @@ extracts cited news items, and assembles a structured report.
 - **Fetch publisher-page text** for each live news candidate before extraction.
   A headline or RSS teaser alone is not an eligible `Article`; skip candidates
   when publisher text cannot be retrieved or extracted.
-- **Extract** each article into typed `NewsItem`s via an LLM with structured
-  output.
+- **Extract** each article into typed `NewsItem`s via an LLM that returns JSON,
+  parsed into typed items.
 - Measure extraction quality against a fixed labeled corpus; use the results to
   improve accuracy, citation support, and completeness.
 - Use free sources for news and market data. LLM API usage may incur
@@ -56,7 +56,8 @@ polish.
    one of its `%` metrics has an absolute value of at least 1.0, and the largest
    move comes first. When no item is eligible, the first three other-news items
    are shown in their order, whether or not they carry a metric.
-   Each item shows a headline of at most eight words, then its assertion. The
+   Each item shows its headline of at most eight words, then its assertion; when an
+   item has no headline, its assertion is the title. The
    banner has no separate day title or summary paragraph.
 2. **Markets** — the index board, then the cross-asset monitor. The index board
    lists S&P 500, Nasdaq Composite (US), Shanghai Composite, Hang Seng (China),
@@ -66,19 +67,21 @@ polish.
    unavailable, never as "no moves". Values and percentages always show two
    decimals. Each daily move shows a direction emoji (📈 for up, 📉 for down,
    ➖ for zero) and a signed percentage such as `+0.18%`. Fixed income shows
-   the percentage move only, with the direction following the yield's own
-   move. Figures come from the market-data API, never from the LLM.
+   its yield value and percentage move like the other asset classes, with the
+   direction following the yield's own move. Figures come from the market-data
+   API, never from the LLM.
 3. **Other important news** — global macro and market news, at most four items.
-4. **Regional news** — the most relevant market news per region: US, China,
-   Europe, Latam, Asia, with at most four items per region.
-5. **Company / sector news** — the most relevant news about the biggest
+4. **Regional desks** — the most relevant market news per region: US, China,
+   Europe, Latam, Asia, with at most four items per region and at most two per
+   outlet.
+5. **Company watch** (company and sector news) — the most relevant news about the biggest
    companies and sectors, up to four items balanced across US / China / Global
    (not US-only). A company appears at most once in this section.
 
-Each `NewsItem` appears in exactly one of sections 3 to 5, and company and sector
+Each `NewsItem` appears in at most one of sections 3 to 5, and company and sector
 items are never duplicated into the regional sections. The transition banner
-may repeat any of them. Duplicate news items with the same type and subjects are
-removed across the report before section selection.
+may repeat any of them. Duplicate news items with the same type, normalized subjects, and normalized
+assertion are removed across the report before section selection.
 
 News items carry no type, region or other tags in the rendered page, and no
 emoji except the market direction indicators.
@@ -108,13 +111,16 @@ from market-data APIs; LLM extraction does not supply market numbers.
 Kotlin + Ktor + LangChain4j. A single **OpenAI-compatible** chat-model
 abstraction (`baseUrl` + `model` + `apiKey` from env) so DeepSeek, Kimi,
 Ollama, OpenRouter, etc. are swappable. Extraction uses LangChain4j
-**structured output** → typed `NewsItem`s. HTML rendering via `kotlinx.html`.
+JSON-object output parsed into typed `NewsItem`s. HTML rendering via `kotlinx.html`.
 
 ## 10. Schedule and persistence
 
 - Generate one report per eligible weekday, using the **previous calendar
-  day** as its news window. Run on a short-lived GitHub Actions runner at about
-  **09:00 Europe/Berlin** (CET/CEST aware).
+  day** as its news window. Production runs on a short-lived GitHub Actions
+  runner, dispatched at about **09:00 Europe/Berlin** (CET/CEST aware).
+- The same generator can also run inside the long-lived server on its own
+  09:00 schedule. Those runs write JSON and HTML to local storage only; they are
+  not published to GitHub Pages.
 - Publish report JSON and HTML to GitHub Pages and retain reports in a
   30-calendar-day window anchored at the newest archived report date. Evaluation
   results remain JSON files; no database is required.

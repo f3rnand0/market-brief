@@ -31,8 +31,8 @@ volatility, commodities, or crypto.
 
 **InstrumentQuote**:
 An `Instrument`'s latest value with its absolute day change and percentage
-change. Fixed income renders the change in basis points and percent; other
-asset classes render the percentage change.
+change. The rendered report shows the value and percentage change for every
+asset class, including fixed income.
 _Avoid_: price (a yield is not a price)
 
 **NewsItem**:

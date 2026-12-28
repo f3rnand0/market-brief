@@ -148,6 +148,25 @@ class ReportAssemblerTest {
     }
 
     @Test
+    fun `summary rounds index values and moves to two decimals`() {
+        val snapshot = Snapshot(
+            listOf(
+                InstrumentQuote(ReportInstruments.sp500, BigDecimal("6912.5"), BigDecimal("42.1"), BigDecimal("0.6")),
+                InstrumentQuote(
+                    ReportInstruments.nasdaqComposite,
+                    BigDecimal("23950.753"),
+                    BigDecimal("-1"),
+                    BigDecimal("-0.7049"),
+                ),
+            ),
+        )
+
+        val summary = assemble(snapshot, emptyList()).summary
+
+        assertEquals("S&P 500: 6912.50 (0.60%). Nasdaq Composite: 23950.75 (-0.70%).", summary)
+    }
+
+    @Test
     fun `summary matches index aliases and emits one sentence per index`() {
         val items = listOf(
             item(type = NewsItemType.MARKET_MOVE, subject = "S&P500", cause = "hawkish Fed comments"),

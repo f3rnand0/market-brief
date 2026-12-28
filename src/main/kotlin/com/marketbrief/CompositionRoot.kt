@@ -50,7 +50,10 @@ object CompositionRoot {
             fallbacks = mapOf(AssetClass.FIXED_INCOME to listOf(CnbcQuoteFetcher(httpClient))),
         )
         val reportStore = JsonReportStore(Path.of(config.storage.reportsDir))
-        val evalStore = JsonEvalStore(Path.of(config.storage.evalsDir))
+        val evalStore = JsonEvalStore(
+            Path.of(config.storage.evalsDir),
+            latestDirectory = Path.of(config.storage.latestEvalsDir),
+        )
         val newsSource = CompositeNewsSource(listOf(RssNewsSource(httpClient), GdeltNewsSource(httpClient)))
         val evalNewsSource = JsonCorpusNewsSource.fromResource()
         val llmConfig = config.toOpenAiCompatibleConfig(env)

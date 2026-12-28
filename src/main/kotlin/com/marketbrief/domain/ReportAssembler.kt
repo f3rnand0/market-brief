@@ -1,5 +1,7 @@
 package com.marketbrief.domain
 
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.LocalDate
 import java.util.Locale
 
@@ -76,13 +78,15 @@ object ReportAssembler {
     }
 
     private fun buildIndexSentence(instrument: Instrument, quote: InstrumentQuote, causes: Set<String>?): String {
-        val move = "${instrument.name}: ${quote.value.toPlainString()} (${quote.changePercent.toPlainString()}%)."
+        val move = "${instrument.name}: ${twoDecimals(quote.value)} (${twoDecimals(quote.changePercent)}%)."
         return if (causes.isNullOrEmpty()) {
             move
         } else {
             "$move Caused by: ${causes.joinToString("; ")}."
         }
     }
+
+    private fun twoDecimals(value: BigDecimal): String = value.setScale(2, RoundingMode.HALF_UP).toPlainString()
 
     private fun regionalSections(articles: List<Article>, items: List<NewsItem>): Map<Region, List<NewsItem>> {
         val articlesById = articles.associateBy(Article::id)

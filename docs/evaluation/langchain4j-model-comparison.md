@@ -11,8 +11,10 @@ and scoring logic. All runs share one claim-support judge, which must stay
 fixed within a comparison.
 
 The test writes a summary and each model's complete Eval report to
-`build/reports/langchain4j-gold-set.md`. It does not persist Eval reports to the
-normal report store. Raw model responses and credentials are excluded.
+`build/reports/langchain4j-gold-set.md`. Build output is not committed. The
+committed record of comparison results is the Markdown history in
+[`docs/eval-history.md`](../eval-history.md). The test does not persist Eval
+reports to the normal report store. Raw model responses and credentials are excluded.
 
 Run it with the OpenCode Go credential injected from 1Password:
 
@@ -62,8 +64,9 @@ comparisons and writes its findings to
 The OpenCode Go catalog did not include the requested `gpt-6.2-sol`, so the
 independent review used the available `kimi-k3` model. Its findings were
 adjudicated against the full Articles before the labels were advanced to
-`gold-2`. The review record is retained at
-`build/reports/gold-2-independent-review.md`.
+`gold-2`. The review report is written to
+`build/reports/gold-2-independent-review.md` and is not committed; the labels it
+informed are the committed record.
 
 Results compare only the selected models on this fixed corpus. Gold-set item
 matching compares outputs with reviewed labels, while support, relevance, and
